@@ -8,30 +8,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config_paths import ProjectPaths
-from guitar_note_freqs import GuitarNoteFreqs
+from note_rec_evaluation import idmt_audio_path, idmt_dataset_dir, load_benchmark_file, sequence_score, tuning_name
 from recognition_pipeline import load_audio, recognize
 
 PATHS = ProjectPaths()
 GOLDEN_PATH = Path(__file__).resolve().parent / "data" / "recognition_golden.json"
-IDMT_PATH_FILE = PATHS.repo_root / "idmt_path.txt"
 TIME_EPS = 0.001      # a golden fájllal való összevetésnél ennyi eltérés megengedett (kerekítés)
 
 # a két IDMT lick nincs a repóban, csak akkor futnak, ha az adathalmaz megvan a gépen
 IDMT_CASES = ["AR_Lick1_FN", "AR_Lick3_FN"]
-
-
-# az IDMT-SMT-Guitar V2 adathalmaz helye: IDMT_DATASET_DIR környezeti változó, vagy a repó gyökerében az idmt_path.txt
-def idmt_dataset_dir():
-    path = os.environ.get("IDMT_DATASET_DIR")
-    if not path and IDMT_PATH_FILE.is_file():
-        for line in IDMT_PATH_FILE.read_text(encoding="utf-8").splitlines():
-            line = line.strip().strip('"')
-            if line and not line.startswith("#"):
-                path = line
-                break
-    if path and Path(path).is_dir():
-        return Path(path)
-    return None
 
 
 # a teszteset hangfájlja, vagy None, ha nem található
@@ -40,7 +25,7 @@ def audio_path(case_name):
         dataset_dir = idmt_dataset_dir()
         if dataset_dir is None:
             return None
-        path = dataset_dir / "dataset2" / "audio" / f"{case_name}.wav"
+        path = idmt_audio_path(dataset_dir, case_name)
     else:
         path = PATHS.audio_input_dir / f"{case_name}.wav"
     if path.is_file():
@@ -59,45 +44,9 @@ def case_names():
 
 # a benchmark fájlból: hangolás neve és a várt hangok MIDI sorozata
 def load_ground_truth(case_name):
-    open_strings = list(GuitarNoteFreqs.STANDARD_TUNING_MIDI)
-    expected = []
-    file_path = PATHS.repo_root / "benchmarks" / f"{case_name}_fing-opt_test.txt"
-    with open(file_path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line.startswith("# tuning:"):
-                open_strings = [int(v) for v in line[len("# tuning:"):].split()]
-                continue
-            if not line or line.startswith("#") or line.startswith("MIDI"):
-                continue
-            parts = line.split()
-            expected.append(int(parts[0]))
-
-    # a hangolás neve abból, hogy hány félhanggal van lejjebb a standard E-nél
-    steps = GuitarNoteFreqs.STANDARD_TUNING_MIDI[0] - open_strings[0]
-    tuning = "E"
-    for name, tuning_steps in GuitarNoteFreqs.TUNING_STEPS.items():
-        if tuning_steps == steps:
-            tuning = name
-    return tuning, expected
-
-
-# a felismert és a várt hangmagasság-sorozat párosítása (leghosszabb közös részsorozat)
-# a benchmark fájlok onsetjei többnyire a tabulatúra ideális időzítéséből jönnek, nem a felvételből,
-# ezért itt csak a hangok sorrendje és magassága számít
-# TP: párosított hang, FP: felismert, de nem párosított, FN: várt, de nem párosított
-def score(detected_midis, expected_midis):
-    rows = len(detected_midis) + 1
-    cols = len(expected_midis) + 1
-    lcs = [[0] * cols for _ in range(rows)]
-    for i in range(1, rows):
-        for j in range(1, cols):
-            if detected_midis[i - 1] == expected_midis[j - 1]:
-                lcs[i][j] = lcs[i - 1][j - 1] + 1
-            else:
-                lcs[i][j] = max(lcs[i - 1][j], lcs[i][j - 1])
-    tp = lcs[rows - 1][cols - 1]
-    return {"tp": tp, "fp": len(detected_midis) - tp, "fn": len(expected_midis) - tp}
+    benchmark = load_benchmark_file(PATHS.benchmarks_dir / f"{case_name}_fing-opt_test.txt")
+    expected = [note[2] for note in benchmark["notes"]]
+    return tuning_name(benchmark["open_strings"]), expected
 
 
 # egy teszteset futtatása: a felismert hangok és a pontosság a benchmark hanglistájához mérve
@@ -113,7 +62,7 @@ def run_case(case_name):
         detected.append(int(n.midi_note))
 
     result = {"tuning": tuning, "bpm": int(bpm), "notes": result_notes}
-    result.update(score(detected, expected))
+    result.update(sequence_score(detected, expected))
     return result
 
 
