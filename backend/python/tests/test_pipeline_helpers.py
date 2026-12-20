@@ -21,6 +21,7 @@ def test_project_paths_defaults():
 def test_project_paths_output_dirs_exist():
     paths = ProjectPaths()
     assert os.path.isdir(paths.midi_output_dir)
+    assert os.path.isdir(paths.musicxml_output_dir)
     assert os.path.isdir(paths.sheet_output_dir)
 
 
