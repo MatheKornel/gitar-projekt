@@ -22,13 +22,14 @@ class ProjectPaths:
         self.python_dir = self.backend_dir / "python"
         self.cpp_dir = self.backend_dir / "cpp"
         self.midi_output_dir = self.repo_root / "MIDI_files"
+        self.musicxml_output_dir = self.repo_root / "MusicXML_files"
         self.sheet_output_dir = self.repo_root / "sheet_music"
         self.test_output_dir = self.repo_root / "test_txt_to_excel"
         self.audio_input_dir = self.repo_root / "audio_files"
         self.benchmarks_dir = self.repo_root / "benchmarks"
         self.benchmark_results_dir = self.repo_root / "benchmark_results"
 
-        for directory in [self.midi_output_dir, self.sheet_output_dir, self.test_output_dir]:
+        for directory in [self.midi_output_dir, self.musicxml_output_dir, self.sheet_output_dir, self.test_output_dir]:
             directory.mkdir(parents=True, exist_ok=True)
 
     def cpp_project_dir(self, algo: str) -> Path:
@@ -49,6 +50,8 @@ class ProjectPaths:
     def output_path(self, file_name: str, *, kind: str) -> Path:
         if kind == "midi":
             return self.midi_output_dir / file_name
+        if kind == "musicxml":
+            return self.musicxml_output_dir / file_name
         if kind == "sheet":
             return self.sheet_output_dir / file_name
         if kind == "test":

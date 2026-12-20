@@ -11,6 +11,7 @@ from config_parameters import ProjectConfig
 from cpp_optimizer import CppOptimizer
 from data_to_txt_converter import DataToTxtConverter
 from midi import MidiExporter
+from musicxml_tab_exporter import MusicXmlTabExporter
 from recognition_pipeline import load_audio, recognize
 from sheet_music_tab_exporter import SheetMusicTabExporter
 from spectrograms import Spectrogram
@@ -54,11 +55,14 @@ class GuitarProjectApp:
         opt_benchmark_button = ttk.Button(self.root, text="Ujjrend benchmark", command=self.finger_optimization_benchmark)
         opt_benchmark_button.place(x=390, y=30)
 
-        midi_export_button = ttk.Button(self.root, text="MIDI exportálása", command=self.save_midi)
+        midi_export_button = ttk.Button(self.root, text="MIDI export", command=self.save_midi)
         midi_export_button.place(x=350, y=0)
 
         sheet_music_button = ttk.Button(self.root, text="Kotta generálása", command=self.generate_sheet_music)
         sheet_music_button.place(x=450, y=0)
+
+        musicxml_export_button = ttk.Button(self.root, text="MusicXML export", command=self.save_musicxml)
+        musicxml_export_button.place(x=550, y=0)
 
         bpm_label = ttk.Label(self.root, text="BPM:")
         bpm_label.place(x=0, y=30)
@@ -254,6 +258,28 @@ class GuitarProjectApp:
         file_name = os.path.splitext(base_name)[0] + ".mid"
         exporter.create_midi(self.current_notes, file_name)
 
+    def save_musicxml(self):
+        if not self.current_notes:
+            print("Nincsenek felismert hangok a MusicXML exportáláshoz.")
+            return
+
+        if not self.original_filepath:
+            print("Nincs eredeti fájlnév a mentéshez.")
+            return
+
+        bpm = self._read_bpm()
+        if bpm is None:
+            return
+
+        if not any(n.opt_string_num is not None for n in self.current_notes):
+            print("Az ujjrend optimalizálás még nem futott, a MusicXML fájlban nem lesz húr és bund, a lefogást a Guitar Pro választja.")
+
+        base_name = os.path.basename(self.original_filepath)
+        file_name = os.path.splitext(base_name)[0]
+
+        exporter = MusicXmlTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
+        exporter.create_musicxml(self.current_notes, file_basename=file_name, tuning=self.tunings_combobox.get())
+
     def generate_sheet_music(self, open_pdf=True):
         if not self.current_notes:
             print("Nincsenek felismert hangok a kottához.")
@@ -284,7 +310,7 @@ class GuitarProjectApp:
     def run_smoke_test(self, wav_path):
         """A teljes folyamat GUI kattintás nélkül, a release csomag ellenőrzéséhez.
 
-        Hangfelismerés -> ujjrend optimalizálás (Saját) -> MIDI -> PDF kotta.
+        Hangfelismerés -> ujjrend optimalizálás (Saját) -> MIDI -> MusicXML -> PDF kotta.
         Visszatérési érték: 0, ha minden kimenet létrejött, különben 1.
         """
         errors = []
@@ -305,6 +331,10 @@ class GuitarProjectApp:
                 base = os.path.splitext(os.path.basename(self.original_filepath))[0]
                 if not self.paths.output_path(base + ".mid", kind="midi").is_file():
                     errors.append("nem jött létre a MIDI fájl")
+
+                self.save_musicxml()
+                if not self.paths.output_path(base + ".musicxml", kind="musicxml").is_file():
+                    errors.append("nem jött létre a MusicXML fájl")
 
                 self.generate_sheet_music(open_pdf=False)
                 if not self.paths.output_path(base + ".pdf", kind="sheet").is_file():
