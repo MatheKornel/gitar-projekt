@@ -88,6 +88,8 @@ class MusicXmlTabExporter:
             xml = output_path.read_text(encoding="utf-8")
             xml = xml.replace("</clef>", "</clef>" + _staff_details_xml(tuning_midi), 1)  # a TAB kulcs után a hangolás
             xml = re.sub(r'\s*<creator type="composer">Music21</creator>', "", xml)  # a music21 alapértelmezett szerzője
+            # a sáv hangereje (0-100): enélkül a Guitar Pro néma sávval nyitja meg a fájlt, a music21 ezt nem írja ki
+            xml = xml.replace("</midi-program>", "</midi-program>\n        <volume>100</volume>", 1)
             output_path.write_text(xml, encoding="utf-8")
 
             print(f"MusicXML fájl sikeresen elmentve: {output_path}")

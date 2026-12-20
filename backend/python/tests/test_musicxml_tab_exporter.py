@@ -77,6 +77,12 @@ def test_without_optimization_no_string_and_fret(tmp_path):
     assert root.find("part/measure/attributes/staff-details") is not None
 
 
+def test_track_volume_is_written(tmp_path):
+    # hangerő nélkül a Guitar Pro néma sávval nyitja meg a fájlt
+    _, root = _export(tmp_path, [_note(64, 0.0, 1.0, 1, 0)])
+    assert root.findtext("part-list/score-part/midi-instrument/volume") == "100"
+
+
 def test_title_without_music21_composer(tmp_path):
     output_path, root = _export(tmp_path, [_note(64, 0.0, 1.0, 1, 0)])
     assert root.findtext("movement-title") == "proba"

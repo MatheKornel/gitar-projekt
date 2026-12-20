@@ -18,21 +18,22 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="P0b87419776db8cbc10997f12c5d4f1d6">
+    <score-part id="P1e7e0fb650ccb5ffb08522b859847dac">
       <part-name>Electric Guitar</part-name>
       <part-abbreviation>Elec Gtr</part-abbreviation>
-      <score-instrument id="Ib31fdb526955ad3ed08a22c4b1b4e3fd">
+      <score-instrument id="Iaac53c2e9bb50eca5d3c1fe74b572f84">
         <instrument-name>Electric Guitar</instrument-name>
         <instrument-abbreviation>Elec Gtr</instrument-abbreviation>
       </score-instrument>
-      <midi-instrument id="Ib31fdb526955ad3ed08a22c4b1b4e3fd">
+      <midi-instrument id="Iaac53c2e9bb50eca5d3c1fe74b572f84">
         <midi-channel>1</midi-channel>
         <midi-program>27</midi-program>
+        <volume>100</volume>
       </midi-instrument>
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P0b87419776db8cbc10997f12c5d4f1d6">
+  <part id="P1e7e0fb650ccb5ffb08522b859847dac">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>

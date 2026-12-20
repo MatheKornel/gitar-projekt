@@ -58,11 +58,11 @@ class GuitarProjectApp:
         midi_export_button = ttk.Button(self.root, text="MIDI export", command=self.save_midi)
         midi_export_button.place(x=350, y=0)
 
-        sheet_music_button = ttk.Button(self.root, text="Kotta generálása", command=self.generate_sheet_music)
-        sheet_music_button.place(x=450, y=0)
-
         musicxml_export_button = ttk.Button(self.root, text="MusicXML export", command=self.save_musicxml)
-        musicxml_export_button.place(x=550, y=0)
+        musicxml_export_button.place(x=430, y=0)
+
+        sheet_music_button = ttk.Button(self.root, text="Kotta generálása", command=self.generate_sheet_music)
+        sheet_music_button.place(x=535, y=0)
 
         bpm_label = ttk.Label(self.root, text="BPM:")
         bpm_label.place(x=0, y=30)
