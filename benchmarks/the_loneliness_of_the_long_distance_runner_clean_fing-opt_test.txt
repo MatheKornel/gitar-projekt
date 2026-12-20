@@ -1,4 +1,5 @@
 # tuning: 40 45 50 55 59 64 							
+# idozites: tab
 MIDI	Onset	Duration	Name	Positions	String	Fret	Offset
 64	0	0.8	E4	3:9|4:5	3	9	0.8
 64	0.8	0.2	E4	3:9|4:5	3	9	1

@@ -1,4 +1,8 @@
 # tuning: 40 45 50 55 59 64 				
+# idozites: felvetel
+# tempo: 125
+# polifonia: nincs
+# pengetes: pengetovel
 MIDI	Onset	Duration	Name	Positions
 40	0.992	0.478	E2	0:0
 47	1.482	0.226	B2	1:2

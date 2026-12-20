@@ -1,3 +1,4 @@
 # tuning: 40 45 50 55 59 64 				
+# idozites: felvetel
 MIDI	Onset	Duration	Name	Positions
 88	1.665	1.724	E6	5:24
