@@ -47,6 +47,16 @@ def test_tuning_list_has_standard_and_drop_tunings(app):
     assert values[0] == "E" and "Drop D" in values
 
 
+def test_capo_list_and_default(app):
+    assert list(app.capo_combobox.cget("values")) == ["Nincs"] + [str(fret) for fret in range(1, 13)]
+    app.capo_combobox.current(0)
+    assert app.capo_combobox.get() == "Nincs"
+    assert app._read_capo() == 0  # alapértelmezetten nincs capo
+    app.capo_combobox.set("5")
+    assert app._read_capo() == 5
+    app.capo_combobox.current(0)
+
+
 @pytest.mark.parametrize("text, expected", [("120", 120), (" 95 ", 95), ("abc", None), ("", None), ("12.5", None), ("0", None), ("-40", None)])
 def test_read_bpm(app, text, expected):
     app.bpm_entry.delete(0, tk.END)

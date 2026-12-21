@@ -16,6 +16,7 @@ class GuitarNoteFreqs:
     STANDARD_TUNING_MIDI = [40, 45, 50, 55, 59, 64]
     DROP_STEPS = 2            # ennyi félhanggal mélyebb drop hangolásnál a vastag húr
     MAX_FRET = 24             # a legmagasabb bund
+    MAX_CAPO = 12             # a capo legfeljebb ennyiedik bundra tehető
     LOWEST_NOTE_MIDI = 27     # a frekvencia táblázat legmélyebb hangja (D#1, a Drop D# / Eb vastag húrja)
 
     # az összes választható hangolás neve: előbb a standardok, utána a drop hangolások

@@ -18,10 +18,10 @@ def _note(midi, onset, offset, string_num=None, fret=None):
     return note_event
 
 
-def _export(tmp_path, notes, tuning="E"):
+def _export(tmp_path, notes, tuning="E", capo=0):
     paths = ProjectPaths(repo_root=str(tmp_path))
     exporter = MusicXmlTabExporter(audio_tempo=60, paths=paths)  # 60 BPM: 1 másodperc = 1 negyed
-    output_path = exporter.create_musicxml(notes, file_basename="proba", tuning=tuning)
+    output_path = exporter.create_musicxml(notes, file_basename="proba", tuning=tuning, capo=capo)
     assert output_path == paths.output_path("proba.musicxml", kind="musicxml")
     return output_path, ET.parse(output_path).getroot()
 
@@ -69,6 +69,21 @@ def test_drop_tuning_lowers_only_the_thickest_string(tmp_path):
     tuning = [(t.findtext("tuning-step"), t.findtext("tuning-octave")) for t in staff_details.findall("staff-tuning")]
     assert tuning == [("D", "2"), ("A", "2"), ("D", "3"), ("G", "3"), ("B", "3"), ("E", "4")]
     assert _tab_notes(root) == [("D2", None, 6, 0)]
+
+
+def test_capo_is_written_after_tuning(tmp_path):
+    # capo a 2. bundon: a hangolás a capo nélküli E, a bund a capóhoz képest (B2 a 6. húron: 40 + 2 + 5)
+    _, root = _export(tmp_path, [_note(47, 0.0, 1.0, 6, 5)], capo=2)
+    staff_details = root.find("part/measure/attributes/staff-details")
+    assert [child.tag for child in staff_details][-2:] == ["staff-tuning", "capo"]
+    assert staff_details.findtext("capo") == "2"
+    assert staff_details.find("staff-tuning").findtext("tuning-step") == "E"
+    assert _tab_notes(root) == [("B2", None, 6, 5)]
+
+
+def test_without_capo_no_capo_element(tmp_path):
+    _, root = _export(tmp_path, [_note(47, 0.0, 1.0, 6, 7)])
+    assert root.find("part/measure/attributes/staff-details/capo") is None
 
 
 def test_tied_parts_keep_string_and_fret(tmp_path):

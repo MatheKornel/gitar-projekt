@@ -11,8 +11,9 @@ from quantizing import Quantizing
 
 
 # a hangolás MusicXML formában: <staff-tuning line="1"> a legalsó vonal, vagyis a 6. (vastag) húr
+# capóval a hangolás a capo nélküli marad, utána a <capo> elem: a hangmagasság = hangolás + capo + bund
 # (a music21 ezt nem írja ki, ezért utólag kerül a fájlba)
-def _staff_details_xml(tuning_midi):
+def _staff_details_xml(tuning_midi, capo=0):
     lines = ["<staff-details>", f"<staff-lines>{len(tuning_midi)}</staff-lines>"]
     for line, midi in enumerate(tuning_midi, start=1):
         p = pitch.Pitch(midi=midi)
@@ -20,6 +21,8 @@ def _staff_details_xml(tuning_midi):
             p = p.getEnharmonic()  # egységesen keresztes nevek (pl. D#)
         alter = f"<tuning-alter>{int(p.alter)}</tuning-alter>" if p.alter else ""
         lines.append(f'<staff-tuning line="{line}"><tuning-step>{p.step}</tuning-step>{alter}<tuning-octave>{p.octave}</tuning-octave></staff-tuning>')
+    if capo > 0:
+        lines.append(f"<capo>{capo}</capo>")
     lines.append("</staff-details>")
     return "".join(lines)
 
@@ -41,7 +44,8 @@ class MusicXmlTabExporter:
         self.paths = paths or ProjectPaths()
         self.config = config or ProjectConfig()
 
-    def create_musicxml(self, notes, file_basename="output", tuning="E"):
+    # capo: hányadik bundon van a capo (0 = nincs), a húr és a bund az ujjrend optimalizálás szerint a capóhoz képest értendő
+    def create_musicxml(self, notes, file_basename="output", tuning="E", capo=0):
         tuning_midi = GuitarNoteFreqs.open_string_midis(tuning)
         part = stream.Part()
         part.insert(0, instrument.ElectricGuitar())
@@ -86,7 +90,7 @@ class MusicXmlTabExporter:
             score.write("musicxml", fp=str(output_path))
 
             xml = output_path.read_text(encoding="utf-8")
-            xml = xml.replace("</clef>", "</clef>" + _staff_details_xml(tuning_midi), 1)  # a TAB kulcs után a hangolás
+            xml = xml.replace("</clef>", "</clef>" + _staff_details_xml(tuning_midi, capo), 1)  # a TAB kulcs után a hangolás
             xml = re.sub(r'\s*<creator type="composer">Music21</creator>', "", xml)  # a music21 alapértelmezett szerzője
             # a sáv hangereje (0-100): enélkül a Guitar Pro néma sávval nyitja meg a fájlt, a music21 ezt nem írja ki
             xml = xml.replace("</midi-program>", "</midi-program>\n        <volume>100</volume>", 1)
