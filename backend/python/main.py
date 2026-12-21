@@ -35,6 +35,8 @@ class GuitarProjectApp:
         self.algo = ""
         self.select = tk.IntVar(value=3)
         self.is_note_rec_done = False
+        self.note_rec_tuning = "E"
+        self.note_rec_capo = 0
 
         self._build_ui()
         self.refresh_ui()
@@ -82,11 +84,18 @@ class GuitarProjectApp:
         r4.place(x=0, y=140)
 
         tuning_label = ttk.Label(self.root, text="Hangolás:")
-        tuning_label.place(x=100, y=30)
-        tunings = ["E", "D# / Eb", "D", "C# / Db", "C", "B", "A# / Bb", "A", "G# / Ab", "G", "F# / Gb", "F"]
-        self.tunings_combobox = ttk.Combobox(self.root, values=tunings, state="readonly", width=7)
+        tuning_label.place(x=75, y=30)
+        tunings = GuitarNoteFreqs.tuning_names() # standard hangolások, utána a drop hangolások
+        self.tunings_combobox = ttk.Combobox(self.root, values=tunings, state="readonly", width=12)
         self.tunings_combobox.current(0)
-        self.tunings_combobox.place(x=160, y=30)
+        self.tunings_combobox.place(x=135, y=30)
+
+        capo_label = ttk.Label(self.root, text="Capo:")
+        capo_label.place(x=135, y=60)
+        capo_frets = ["Nincs"] + [str(fret) for fret in range(1, GuitarNoteFreqs.MAX_CAPO + 1)] # a lista indexe a capo bundja
+        self.capo_combobox = ttk.Combobox(self.root, values=capo_frets, state="readonly", width=6)
+        self.capo_combobox.current(0)
+        self.capo_combobox.place(x=175, y=60)
 
         self.loaded_file_label = ttk.Label(self.root)
         self.loaded_file_label.place(x=0, y=180)
@@ -119,6 +128,17 @@ class GuitarProjectApp:
             return None
         return bpm
 
+    # a capo bundja (0 = nincs capo), a lista indexe éppen a bund
+    def _read_capo(self):
+        return self.capo_combobox.current()
+
+    # ha a hangolás vagy a capo a hangfelismerés óta megváltozott, szól, hogy a hangfelismerés beállításai maradnak érvényben
+    def _warn_if_settings_changed(self):
+        if self.tunings_combobox.get() != self.note_rec_tuning or self._read_capo() != self.note_rec_capo:
+            capo_text = f"{self.note_rec_capo}. bundon lévő capóval" if self.note_rec_capo else "capo nélkül"
+            print(f"Figyelem: a hangfelismerés {self.note_rec_tuning} hangolással, {capo_text} futott, ez marad érvényben. "
+                  "Az új hangoláshoz vagy capóhoz futtasd újra a hangfelismerést.")
+
     def file_load(self):
         if self.last_opened_dir:
             start_dir = self.last_opened_dir
@@ -146,6 +166,7 @@ class GuitarProjectApp:
             self.is_note_rec_done = False
             self.refresh_ui()
             self.tunings_combobox.current(0) # alapértelmezett hangolás: E
+            self.capo_combobox.current(0) # alapértelmezetten nincs capo
 
     def show_spectrogram(self):
         if self.current_audio is not None:
@@ -156,7 +177,9 @@ class GuitarProjectApp:
         if self.original_audio is None or self.fs is None:
             return
 
-        filtered, notes, bpm = recognize(self.original_audio, self.fs, self.tunings_combobox.get())
+        self.note_rec_tuning = self.tunings_combobox.get()
+        self.note_rec_capo = self._read_capo()
+        filtered, notes, bpm = recognize(self.original_audio, self.fs, self.note_rec_tuning, self.note_rec_capo)
         self.current_audio = Audio(original=self.original_audio, filtered=filtered, fs=self.fs)
 
         test_file_name = os.path.splitext(os.path.basename(self.original_filepath))[0] + "_test.txt"
@@ -200,9 +223,13 @@ class GuitarProjectApp:
             print(f"Nem találom a {optimizer.cpp_exe} fájlt!")
             return
 
+        self._warn_if_settings_changed()
         print(f"\n[{self.algo}] Ujjrend optimalizálás indítása...")
-        open_strings = GuitarNoteFreqs.open_string_midis(self.tunings_combobox.get())
-        result = optimizer.optimize(open_strings, CppOptimizer.notes_from_events(self.current_notes))
+        # capóval a húrok a capónál megszólaló hangra emelkednek, így a bundok a capóhoz képest értendők,
+        # és a capo fölött csak 24 - capo bund használható
+        open_strings = GuitarNoteFreqs.open_string_midis(self.note_rec_tuning, self.note_rec_capo)
+        max_fret = GuitarNoteFreqs.MAX_FRET - self.note_rec_capo
+        result = optimizer.optimize(open_strings, CppOptimizer.notes_from_events(self.current_notes), max_fret=max_fret)
         print("C++ kimenet:")
         print(result.stdout)
 
@@ -277,8 +304,9 @@ class GuitarProjectApp:
         base_name = os.path.basename(self.original_filepath)
         file_name = os.path.splitext(base_name)[0]
 
+        self._warn_if_settings_changed()
         exporter = MusicXmlTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
-        exporter.create_musicxml(self.current_notes, file_basename=file_name, tuning=self.tunings_combobox.get())
+        exporter.create_musicxml(self.current_notes, file_basename=file_name, tuning=self.note_rec_tuning, capo=self.note_rec_capo)
 
     def generate_sheet_music(self, open_pdf=True):
         if not self.current_notes:
@@ -296,8 +324,9 @@ class GuitarProjectApp:
         base_name = os.path.basename(self.original_filepath)
         file_name = os.path.splitext(base_name)[0]
 
+        self._warn_if_settings_changed()
         exporter = SheetMusicTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
-        pdf_path = exporter.create_score(self.current_notes, file_basename=file_name, tuning=self.tunings_combobox.get(), open_pdf=open_pdf)
+        pdf_path = exporter.create_score(self.current_notes, file_basename=file_name, tuning=self.note_rec_tuning, capo=self.note_rec_capo, open_pdf=open_pdf)
 
         if pdf_path:
             print(f"PDF generálva: {pdf_path}")

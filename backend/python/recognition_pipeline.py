@@ -18,24 +18,25 @@ def load_audio(path):
     return audio, fs
 
 
-# a sáváteresztő szűrő határai a hangolás alapján
-def filter_cutoffs(tuning):
-    guitar_notes = GuitarNoteFreqs().select_tuning(tuning)
+# a sáváteresztő szűrő határai a hangolás (és a capo) alapján
+def filter_cutoffs(tuning, capo=0):
+    guitar_notes = GuitarNoteFreqs().select_tuning(tuning, capo)
     return guitar_notes[0] * LOWCUT_FACTOR, guitar_notes[-1] * HIGHCUT_FACTOR
 
 
 # a teljes hangfelismerés: szűrés, hangfelismerés és tempóbecslés
 # ezt használja a GUI és a regressziós teszt is, így a kettő biztosan ugyanazt futtatja
+# capo: hányadik bundon van a capo (0 = nincs), a capo alatti hangok nem jöhetnek szóba
 # visszaad: szűrt jel, felismert hangok (NoteEvent lista), becsült BPM
-def recognize(audio, fs, tuning="E"):
-    lowcut, highcut = filter_cutoffs(tuning)
+def recognize(audio, fs, tuning="E", capo=0):
+    lowcut, highcut = filter_cutoffs(tuning, capo)
     bpf = BandpassFilter(audio)
     filtered = bpf.bandpass_filter(audio, fs, lowcut=lowcut, highcut=highcut)
     print("Szűrés elvégezve.")
 
     stft = ShortTimeFT(filtered, fs=fs)
     print("Elemzés folyamatban...")
-    notes = stft.note_rec(MAX_HARMONICS, tuning)
+    notes = stft.note_rec(MAX_HARMONICS, tuning, capo)
 
     # tempóbecslés az onsetek közti időkből (IOI hisztogram)
     bpm = estimate_bpm(stft.onsets)

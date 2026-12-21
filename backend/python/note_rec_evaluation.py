@@ -56,11 +56,15 @@ def idmt_group(name):
     return None
 
 
-# a hangolás neve abból, hogy hány félhanggal van lejjebb a standard E-nél
+# a hangolás neve a 6 üres húr alapján (standard vagy drop)
+# más hangolásnál (pl. DADGAD) a legmélyebb húr szerinti standard hangolás, hogy a felismerés a legmélyebb hangtól induljon;
+# ha ilyen sincs, standard E
 def tuning_name(open_strings):
-    steps = GuitarNoteFreqs.STANDARD_TUNING_MIDI[0] - open_strings[0]
-    for name, tuning_steps in GuitarNoteFreqs.TUNING_STEPS.items():
-        if tuning_steps == steps:
+    for name in GuitarNoteFreqs.tuning_names():
+        if GuitarNoteFreqs.open_string_midis(name) == list(open_strings):
+            return name
+    for name in GuitarNoteFreqs.TUNING_STEPS:
+        if GuitarNoteFreqs.open_string_midis(name)[0] == min(open_strings):
             return name
     return "E"
 

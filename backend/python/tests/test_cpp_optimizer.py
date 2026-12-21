@@ -40,6 +40,13 @@ def test_write_input_format(tmp_path):
     assert path.read_text(encoding="utf-8") == "40 45 50 55 59 64\n2\n64 0.5000 0.2500 E4\n45 1.0000 0.5000 A2\n"
 
 
+def test_write_input_with_max_fret(tmp_path):
+    # capóval az első sorban a 6 húr után a legmagasabb használható bund
+    path = tmp_path / "notes.txt"
+    CppOptimizer.write_input([45, 50, 55, 60, 64, 69], [(69, 0.5, 0.25, "A4")], path, max_fret=19)
+    assert path.read_text(encoding="utf-8").splitlines()[0] == "45 50 55 60 64 69 19"
+
+
 def test_notes_from_events_replaces_sharp_sign():
     note = NoteEvent(1.0, 1.5, 466.16)  # A#4
     assert CppOptimizer.notes_from_events([note]) == [(70, 1.0, 0.5, "A#4")]
@@ -57,3 +64,20 @@ def test_optimize_runs_main_algorithm(tmp_path):
     assert len(result.positions) == 3
     assert result.positions[0] == (6, 0)
     assert result.optimization_ms is not None
+
+
+def test_optimize_with_capo_stays_below_the_24th_fret(tmp_path):
+    optimizer = CppOptimizer("main")
+    if not optimizer.exists():
+        pytest.skip(f"nincs lefordítva: {optimizer.cpp_exe}")
+
+    # capo a 12. bundon: a capóhoz képest legfeljebb a 12. bund használható (korlát nélkül ez a sor a 13-15. bundot is használja)
+    open_strings = [52, 57, 62, 67, 71, 76]
+    midis = [83, 83, 84, 79, 81, 79, 86, 79, 88, 83]
+    notes = [(midi, i * 0.25, 0.2, "X") for i, midi in enumerate(midis)]
+    result = optimizer.optimize(open_strings, notes, input_path=tmp_path / "notes.txt", max_fret=12)
+    assert result.returncode == 0
+    assert len(result.positions) == len(midis)
+    for (string_num, fret), midi in zip(result.positions, midis):
+        assert fret <= 12
+        assert open_strings[6 - string_num] + fret == midi

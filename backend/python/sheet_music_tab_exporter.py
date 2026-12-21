@@ -33,8 +33,15 @@ def _lily_pitch_name(midi):
     return name
 
 # a gitár hangolásához szükséges MIDI számokat adja vissza a hangolás címkéjéből
-def _tuning_midi_from_label(tuning_label):
-    return GuitarNoteFreqs.open_string_midis(tuning_label)
+# capóval a húrok a capónál megszólaló hangra emelkednek, így a tabulatúrán a bund a capóhoz képest értendő
+def _tuning_midi_from_label(tuning_label, capo=0):
+    return GuitarNoteFreqs.open_string_midis(tuning_label, capo)
+
+# a kotta alcíme: a hangolás és a capo, ha van
+def _subtitle_text(tuning_label, capo=0):
+    if capo > 0:
+        return f"Hangolás: {tuning_label}, capo: {capo}. bund"
+    return f"Hangolás: {tuning_label}"
 
 # custom-tuning = \stringTuning <e' a' d'' g'' b'' e''>  --> lilypond kód generálása a gitár hangolásához
 def _build_string_tuning_ly(tuning_midi):
@@ -121,8 +128,8 @@ class SheetMusicTabExporter:
                 "  - vagy hozz létre egy lilypond_path.txt fájlt a projektben az útvonallal."
             )
 
-    def create_score(self, notes, file_basename="output", tuning="E", open_pdf=True):
-        tuning_midi = _tuning_midi_from_label(tuning)
+    def create_score(self, notes, file_basename="output", tuning="E", capo=0, open_pdf=True):
+        tuning_midi = _tuning_midi_from_label(tuning, capo)
         part = stream.Stream()
         part.insert(0, instrument.Guitar())
 
@@ -165,7 +172,7 @@ class SheetMusicTabExporter:
 
             ly_code = re.sub(
                 r'\\header\s*\{',
-                f'\\\\header {{\n  title = "{file_basename}"\n  subtitle = "Hangolás: {tuning}"',
+                f'\\\\header {{\n  title = "{file_basename}"\n  subtitle = "{_subtitle_text(tuning, capo)}"',
                 ly_code, count=1
             )
             ly_code = re.sub(r'\\clef\s+"?[a-zA-Z0-9_]+"?', '', ly_code)

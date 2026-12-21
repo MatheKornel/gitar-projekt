@@ -3,6 +3,7 @@ import subprocess
 import time
 
 from config_paths import ProjectPaths
+from guitar_note_freqs import GuitarNoteFreqs
 
 # a négy ujjrend optimalizáló azonosítója (a C++ mappák neve: <azonosító>_fingering_optimization)
 ALGORITHMS = ['main', 'main_plus_viterbi', 'viterbi', 'pso']
@@ -60,11 +61,15 @@ class CppOptimizer:
             notes.append((int(note.midi_note), note.onset, note.duration, note.note_name.replace("♯", "#")))
         return notes
 
-    # a bemeneti fájl: első sor a 6 üres húr MIDI hangja, utána a hangok száma, majd soronként egy hang
+    # a bemeneti fájl: első sor a 6 üres húr MIDI hangja (capóval 24-nél kevesebb bundnál utána a legmagasabb használható bund),
+    # utána a hangok száma, majd soronként egy hang
     @staticmethod
-    def write_input(open_strings, notes, file_path):
+    def write_input(open_strings, notes, file_path, max_fret=GuitarNoteFreqs.MAX_FRET):
+        first_line = [str(m) for m in open_strings]
+        if max_fret < GuitarNoteFreqs.MAX_FRET:
+            first_line.append(str(max_fret))
         with open(file_path, "w", encoding="utf-8") as f:
-            f.write(" ".join(str(m) for m in open_strings) + "\n")
+            f.write(" ".join(first_line) + "\n")
             f.write(f"{len(notes)}\n")
             for midi, onset, duration, name in notes:
                 f.write(f"{midi} {onset:.4f} {duration:.4f} {name}\n")
@@ -77,10 +82,11 @@ class CppOptimizer:
         return OptimizationResult(result.returncode, result.stdout, result.stderr, total_ms)
 
     # a bemeneti fájl megírása és optimalizálása; ha nincs megadva útvonal, a program mappájának notes.txt-jébe ír
-    def optimize(self, open_strings, notes, input_path=None):
+    # max_fret: a legmagasabb használható bund (capóval 24 - capo, a bundok a capóhoz képest értendők)
+    def optimize(self, open_strings, notes, input_path=None, max_fret=GuitarNoteFreqs.MAX_FRET):
         if input_path is None:
             input_path = self.default_input_path()
-        self.write_input(open_strings, notes, input_path)
+        self.write_input(open_strings, notes, input_path, max_fret)
         return self.run_file(input_path)
 
     # paraméter nélküli futtatás: a C++ program a benchmark tesztjeit futtatja, az eredményt a benchmark_results mappába írja
