@@ -1,6 +1,7 @@
 # A hangfelismerés kiértékelése egy referencia hanglistához (benchmark fájl vagy IDMT annotáció) képest.
 # Egy hang: (onset, offset, MIDI), az időpontok másodpercben.
 import os
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -12,6 +13,10 @@ ACCEPTABLE_DEVIATION = 0.100  # eddig az eltérésig elfogadható a találat id�
 
 PATHS = ProjectPaths()
 IDMT_PATH_FILE = PATHS.repo_root / "idmt_path.txt"
+IDMT_LICK_RE = re.compile(r"^[A-Z]+_Lick(\d+)_[FKM]N(_Lage2?)?$")  # a lickek artikulációk nélküli változatai
+IDMT_FRET_RE = re.compile(r"^[A-Z]+_[A-Z]+\d?_fret_0-20$")         # egy húron a 0-20. bund
+IDMT_MONO_LICKS = {1, 2, 3, 4, 5, 6}
+IDMT_POLY_LICKS = {7, 8, 9, 10, 12}  # a Lick11 csak artikulációkkal van meg
 
 
 # az IDMT-SMT-Guitar V2 adathalmaz helye: IDMT_DATASET_DIR környezeti változó, vagy a repó gyökerében az idmt_path.txt
@@ -34,6 +39,18 @@ def idmt_audio_path(dataset_dir, name):
 
 def idmt_annotation_path(dataset_dir, name):
     return dataset_dir / "dataset2" / "annotation" / f"{name}.xml"
+
+
+# az IDMT dataset2 felvétel csoportja: "mono", "poly", vagy None, ha kimarad (artikulációk)
+def idmt_group(name):
+    if IDMT_FRET_RE.match(name):
+        return "mono"
+    match = IDMT_LICK_RE.match(name)
+    if match and int(match.group(1)) in IDMT_MONO_LICKS:
+        return "mono"
+    if match and int(match.group(1)) in IDMT_POLY_LICKS:
+        return "poly"
+    return None
 
 
 # a hangolás neve abból, hogy hány félhanggal van lejjebb a standard E-nél

@@ -6,8 +6,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from note_rec_evaluation import (aligned_rows, evaluate, load_benchmark_file, load_idmt_annotation, match_notes,
-                                 sequence_score, summarize, tuning_name)
+from note_rec_evaluation import (aligned_rows, evaluate, idmt_group, load_benchmark_file, load_idmt_annotation,
+                                 match_notes, sequence_score, summarize, tuning_name)
 
 REFERENCE = [(1.0, 1.5, 64), (1.5, 2.0, 59), (2.0, 2.5, 64)]
 
@@ -110,3 +110,14 @@ def test_load_idmt_annotation(tmp_path):
                     "<event><onsetSec>1.9</onsetSec><pitch>45</pitch><offsetSec>2.4</offsetSec></event>"
                     "</transcription></instrumentRecording>", encoding="utf-8")
     assert load_idmt_annotation(path) == [(1.9, 2.4, 45), (2.4, 2.8, 48)]
+
+
+def test_idmt_group():
+    assert idmt_group("AR_Lick1_FN") == "mono"
+    assert idmt_group("FS_Lick5_KN_Lage2") == "mono"
+    assert idmt_group("LP_E1_fret_0-20") == "mono"
+    assert idmt_group("AR_Lick12_MN") == "poly"
+    assert idmt_group("AR_Lick9_FN_Lage") == "poly"
+    assert idmt_group("AR_Lick11_FNVSBHD") is None
+    assert idmt_group("AR_Lick1_FVSDN") is None
+    assert idmt_group("AR_A_muted5") is None

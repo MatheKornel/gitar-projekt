@@ -1,9 +1,10 @@
-# Hangfelismerés benchmark: az audio_files mappa összes felvételén lefut a hangfelismerés, és ahol van benchmark fájl,
-# ott kiértékeli a szakdolgozat szempontjai szerint (note_rec_evaluation.py).
-# Csoportok a benchmark fájl "# idozites:" sora alapján:
+# Hangfelismerés benchmark: az audio_files mappa összes felvételén (repo), illetve az IDMT-SMT-Guitar V2 dataset2
+# artikulációk nélküli felvételein (idmt) lefut a hangfelismerés, és kiértékeli a szakdolgozat szempontjai szerint
+# (note_rec_evaluation.py). A repó felvételei a benchmark fájl "# idozites:" sora alapján:
 #   felvetel     - az időpontok a felvételből jelölve: TP = azonos MIDI és legfeljebb 150 ms onset eltérés
 #   tab          - a tabulatúra ideális időzítése: csak a hangsorrend számít (LCS)
 #   annotalatlan - nincs benchmark fájl: csak az, hogy lefut-e, hány hangot és milyen tempót ad
+# Az IDMT felvételek (idmt_mono, idmt_poly) a felvetel csoporthoz hasonlóan, az XML annotációhoz mérve.
 import argparse
 import contextlib
 import io
@@ -12,13 +13,19 @@ import time
 
 from config_paths import ProjectPaths
 from guitar_note_freqs import GuitarNoteFreqs
-from note_rec_evaluation import (ACCEPTABLE_DEVIATION, MATCH_TOLERANCE, aligned_rows, evaluate, load_benchmark_file,
+from note_rec_evaluation import (ACCEPTABLE_DEVIATION, MATCH_TOLERANCE, aligned_rows, evaluate, idmt_annotation_path,
+                                 idmt_audio_path, idmt_dataset_dir, idmt_group, load_benchmark_file, load_idmt_annotation,
                                  precision_recall_f1, sequence_score, summarize, time_difference, tuning_name)
 from recognition_pipeline import load_audio, recognize
 
-RESULTS_FILE = "hangfelismeres_benchmark_results.txt"
-SUMMARY_FILE = "hangfelismeres_osszesitett.txt"
-CSV_DIR = "hangfelismeres_csv"  # felvételenként egy CSV, Excelben megnyitható (nincs verziókezelés alatt)
+# adathalmazonként: részletes eredmények, összesítés, CSV mappa (felvételenként egy CSV, nincs verziókezelés alatt)
+OUTPUTS = {
+    "repo": ("hangfelismeres_benchmark_results.txt", "hangfelismeres_osszesitett.txt", "hangfelismeres_csv"),
+    "idmt": ("hangfelismeres_idmt_benchmark_results.txt", "hangfelismeres_idmt_osszesitett.txt", "hangfelismeres_csv/idmt"),
+}
+KIND_LABELS = {"felvetel": "felvetel idozites", "tab": "tab idozites", "annotalatlan": "annotalatlan",
+               "idmt_mono": "IDMT mono", "idmt_poly": "IDMT poly"}
+TIMED_KINDS = ("felvetel", "idmt_mono", "idmt_poly")  # ezeknél az időzítés is kiértékelhető
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 TEMPO_TOLERANCE = 0.04  # ennyi relatív eltérésen belül a becsült tempó egyezik a valóssal (vagy annak dupláján, felén)
 
@@ -54,7 +61,7 @@ def csv_note_cells(note):
 # felvétel időzítésnél a referencia és a felismert hangok egymás mellett (mint a szakdolgozat összevető táblázatai),
 # egyébként a felismert hangok listája
 def csv_rows(case):
-    if case["kind"] != "felvetel":
+    if case["kind"] not in TIMED_KINDS:
         rows = [["MIDI", "Hang", "Onset", "Offset"]]
         for note in case["detected"]:
             rows.append([note[2]] + csv_note_cells(note))
@@ -103,12 +110,13 @@ class NoteRecBenchmark:
         self.cases = []
 
     # az audio_files mappa felvételei (almappák nélkül), mindegyikhez a benchmark fájl, ha van
-    def load_cases(self, only=None):
+    def load_repo_cases(self, only=None):
         for audio_path in sorted(self.paths.audio_input_dir.glob("*.wav"), key=lambda p: p.name.lower()):
             name = audio_path.stem
             if only and name != only:
                 continue
-            case = {"name": name, "audio": audio_path, "kind": "annotalatlan", "tuning": tuning_from_file_name(name)}
+            case = {"name": name, "dataset": "repo", "audio": audio_path, "kind": "annotalatlan",
+                    "tuning": tuning_from_file_name(name)}
             benchmark_path = self.paths.benchmarks_dir / f"{name}_fing-opt_test.txt"
             if benchmark_path.is_file():
                 benchmark = load_benchmark_file(benchmark_path)
@@ -118,6 +126,18 @@ class NoteRecBenchmark:
                 if "tempo" in benchmark["header"]:
                     case["tempo"] = int(benchmark["header"]["tempo"])
             self.cases.append(case)
+
+    # az IDMT dataset2 mono és poly felvételei; mind standard E hangolású
+    def load_idmt_cases(self, dataset_dir, only=None):
+        annotations = sorted((dataset_dir / "dataset2" / "annotation").glob("*.xml"), key=lambda p: p.name.lower())
+        for kind in ("idmt_mono", "idmt_poly"):
+            for annotation_path in annotations:
+                name = annotation_path.stem
+                if (only and name != only) or f"idmt_{idmt_group(name)}" != kind:
+                    continue
+                self.cases.append({"name": name, "dataset": "idmt", "audio": idmt_audio_path(dataset_dir, name),
+                                   "kind": kind, "tuning": "E",
+                                   "reference": load_idmt_annotation(idmt_annotation_path(dataset_dir, name))})
 
     def run_case(self, case):
         start = time.perf_counter()
@@ -136,7 +156,7 @@ class NoteRecBenchmark:
         case["bpm"] = int(bpm)
         if case["kind"] != "annotalatlan":
             case["sequence"] = sequence_score([n[2] for n in detected], [n[2] for n in case["reference"]])
-        if case["kind"] == "felvetel":
+        if case["kind"] in TIMED_KINDS:
             case["evaluation"] = evaluate(case["reference"], detected)
 
     def run(self):
@@ -150,6 +170,9 @@ class NoteRecBenchmark:
 
     def group(self, kind):
         return [case for case in self.cases if case["kind"] == kind]
+
+    def datasets(self):
+        return [dataset for dataset in OUTPUTS if any(case["dataset"] == dataset for case in self.cases)]
 
     # a felvétel időzítésű teszt eltérései időrendben: FP, FN és a 100 ms-nál nagyobb onset eltérésű találatok
     def detail_lines(self, case):
@@ -176,7 +199,7 @@ class NoteRecBenchmark:
         return [text for _, text in events]
 
     def case_report(self, case):
-        lines = [f"Futtatas: [{case['name']}] ({case['kind']} idozites, hangolas: {case['tuning']})"]
+        lines = [f"Futtatas: [{case['name']}] ({KIND_LABELS[case['kind']]}, hangolas: {case['tuning']})"]
         if "error" in case:
             lines.append(f"  [!] HIBA: {case['error']}")
             return lines
@@ -186,7 +209,7 @@ class NoteRecBenchmark:
             return lines
 
         sequence = case["sequence"]
-        if case["kind"] == "felvetel":
+        if case["kind"] in TIMED_KINDS:
             lines += self.detail_lines(case)
             s = summarize([case["evaluation"]])
             lines.append(f"  Eredmeny: TP {s['tp']}, FP {s['fp']}, FN {s['fn']} | Recall {percent(s['recall'])}, "
@@ -206,20 +229,21 @@ class NoteRecBenchmark:
             lines.append(f"  Tempo: becsult {case['bpm']} BPM")
         return lines
 
-    def results_text(self):
+    def results_text(self, dataset):
+        kinds = ("felvetel", "tab") if dataset == "repo" else ("idmt_mono", "idmt_poly")
         lines = ["--- Hangfelismeres benchmark ---", ""]
-        for case in self.group("felvetel") + self.group("tab"):
+        for case in [case for kind in kinds for case in self.group(kind)]:
             lines += self.case_report(case)
             lines.append("")
         return "\n".join(lines)
 
-    def recording_table(self):
+    def recording_table(self, kind):
         headers = ["Teszt", "Hangok", "TP", "FP", "FN", "Recall", "Precision", "F1", "<=100 ms",
                    "Onset elt.", "Offset elt.", "Sorrend F1", "Tempo"]
         rows = []
         evaluations = []
         sequence_total = {"tp": 0, "fp": 0, "fn": 0}
-        for case in self.group("felvetel"):
+        for case in self.group(kind):
             if "error" in case:
                 rows.append([case["name"], len(case["reference"]), "HIBA"] + [""] * 10)
                 continue
@@ -270,49 +294,64 @@ class NoteRecBenchmark:
                 rows.append([case["name"], case["tuning"], len(case["detected"]), case["bpm"], "ok"])
         return format_table(headers, rows)
 
-    def summary_text(self):
-        lines = ["HANGFELISMERES BENCHMARK - OSSZESITETT EREDMENYEK", "",
+    def summary_text(self, dataset):
+        title = "OSSZESITETT EREDMENYEK" if dataset == "repo" else "IDMT-SMT-GUITAR V2 (dataset2) OSSZESITETT EREDMENYEK"
+        lines = [f"HANGFELISMERES BENCHMARK - {title}", "",
                  f"Talalat: azonos MIDI es legfeljebb {MATCH_TOLERANCE * 1000:.0f} ms onset elteres. "
-                 "Elteresek: a TP hangok atlagos elterese ms-ban, abszolut (elojeles), pozitiv = keses.", "",
-                 "Felvetelbol jelolt idozitesu tesztek"]
-        lines += self.recording_table()
-        lines += ["", "Tab idozitesu tesztek (csak a hangsorrend szamit)"]
-        lines += self.tab_table()
-        lines += ["", "Annotalatlan felvetelek"]
-        lines += self.unannotated_table()
+                 "Elteresek: a TP hangok atlagos elterese ms-ban, abszolut (elojeles), pozitiv = keses.", ""]
+        if dataset == "repo":
+            lines += ["Felvetelbol jelolt idozitesu tesztek"] + self.recording_table("felvetel")
+            lines += ["", "Tab idozitesu tesztek (csak a hangsorrend szamit)"] + self.tab_table()
+            lines += ["", "Annotalatlan felvetelek"] + self.unannotated_table()
+        else:
+            lines += ["IDMT mono (Lick1-6 es fret_0-20, artikulaciok nelkul)"] + self.recording_table("idmt_mono")
+            lines += ["", "IDMT poly (Lick7-10 es Lick12, artikulaciok nelkul)"] + self.recording_table("idmt_poly")
         return "\n".join(lines) + "\n"
 
     def save_csv(self, case):
-        csv_dir = self.paths.benchmark_results_dir / CSV_DIR
+        csv_dir = self.paths.benchmark_results_dir / OUTPUTS[case["dataset"]][2]
         csv_dir.mkdir(parents=True, exist_ok=True)
         path = csv_dir / f"{case['name']}.csv"
         lines = [";".join(str(cell) for cell in row) for row in csv_rows(case)]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
         return path
 
-    def save(self):
+    def save(self, dataset):
+        results_file, summary_file, csv_dir = OUTPUTS[dataset]
         self.paths.benchmark_results_dir.mkdir(parents=True, exist_ok=True)
-        (self.paths.benchmark_results_dir / RESULTS_FILE).write_text(self.results_text(), encoding="utf-8")
-        (self.paths.benchmark_results_dir / SUMMARY_FILE).write_text(self.summary_text(), encoding="utf-8")
+        (self.paths.benchmark_results_dir / results_file).write_text(self.results_text(dataset), encoding="utf-8")
+        (self.paths.benchmark_results_dir / summary_file).write_text(self.summary_text(dataset), encoding="utf-8")
 
         # a korábbi futások CSV-i törlődnek, így nem maradnak meg az időközben átnevezett felvételek fájljai
-        for old_csv in (self.paths.benchmark_results_dir / CSV_DIR).glob("*.csv"):
+        for old_csv in (self.paths.benchmark_results_dir / csv_dir).glob("*.csv"):
             old_csv.unlink()
         for case in self.cases:
-            if "error" not in case:
+            if case["dataset"] == dataset and "error" not in case:
                 self.save_csv(case)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Hangfelismerés benchmark az audio_files mappa felvételein.")
+    parser = argparse.ArgumentParser(description="Hangfelismerés benchmark az audio_files mappa és az IDMT adathalmaz felvételein.")
+    parser.add_argument("-d", "--dataset", choices=["repo", "idmt", "all"], default="repo",
+                        help="repo: az audio_files mappa (alapértelmezett), idmt: IDMT-SMT-Guitar V2 dataset2 "
+                             "(IDMT_DATASET_DIR vagy idmt_path.txt), all: mindkettő")
     parser.add_argument("-c", "--case", help="csak ez a felvétel fusson (fájlnév kiterjesztés nélkül), "
                                              "ilyenkor csak a CSV-je készül el, a többi eredményfájl nem íródik felül")
     args = parser.parse_args()
 
     benchmark = NoteRecBenchmark(ProjectPaths())
-    benchmark.load_cases(only=args.case)
+    if args.dataset in ("repo", "all"):
+        benchmark.load_repo_cases(only=args.case)
+    if args.dataset in ("idmt", "all"):
+        dataset_dir = idmt_dataset_dir()
+        if dataset_dir is None:
+            print("[!] Az IDMT adathalmaz nem talalhato (IDMT_DATASET_DIR kornyezeti valtozo vagy idmt_path.txt).")
+            if args.dataset == "idmt":
+                sys.exit(1)
+        else:
+            benchmark.load_idmt_cases(dataset_dir, only=args.case)
     if not benchmark.cases:
-        print(f"[!] Nincs ilyen felvetel az audio_files mappaban: {args.case}")
+        print(f"[!] Nincs ilyen felvetel: {args.case}")
         sys.exit(1)
 
     start = time.perf_counter()
@@ -320,13 +359,14 @@ def main():
     print(f"\nTeljes futasido: {time.perf_counter() - start:.1f} s\n")
 
     if args.case:
-        case = benchmark.cases[0]
-        print("\n".join(benchmark.case_report(case)))
-        if "error" not in case:
-            print(f"\nCSV mentve: {benchmark.save_csv(case)}")
+        for case in benchmark.cases:
+            print("\n".join(benchmark.case_report(case)))
+            if "error" not in case:
+                print(f"\nCSV mentve: {benchmark.save_csv(case)}")
     else:
-        benchmark.save()
-        print(benchmark.summary_text())
+        for dataset in benchmark.datasets():
+            benchmark.save(dataset)
+            print(benchmark.summary_text(dataset))
 
     if benchmark.has_errors():
         print("[!] Legalabb egy felvetelen hibaval allt le a hangfelismeres.")
