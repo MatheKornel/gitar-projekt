@@ -58,3 +58,26 @@ def test_drop_tuning_candidates(tuning):
 def test_lowest_drop_tuning_frequencies():
     candidates = GuitarNoteFreqs().select_tuning("Drop D# / Eb")
     assert candidates[0] == 38.89 and candidates[1] == 41.20 and candidates[2] == 43.65
+
+
+@pytest.mark.parametrize("tuning, capo, expected", [
+    ("E", 2, [42, 47, 52, 57, 61, 66]),
+    ("Drop D", 3, [41, 48, 53, 58, 62, 67]),
+    ("C", 12, [48, 53, 58, 63, 67, 72]),
+])
+def test_capo_raises_open_strings(tuning, capo, expected):
+    assert GuitarNoteFreqs.open_string_midis(tuning, capo) == expected
+
+
+@pytest.mark.parametrize("tuning", GuitarNoteFreqs.tuning_names())
+def test_capo_zero_changes_nothing(tuning):
+    assert GuitarNoteFreqs.open_string_midis(tuning, 0) == GuitarNoteFreqs.open_string_midis(tuning)
+    assert GuitarNoteFreqs().select_tuning(tuning, 0) == GuitarNoteFreqs().select_tuning(tuning)
+
+
+# capóval a legmélyebb jelölt a capónál megszólaló hang, a legmagasabb továbbra is a legmagasabb húr 24. bundja
+@pytest.mark.parametrize("tuning, capo", [("E", 5), ("Drop D", 2), ("D# / Eb", 12)])
+def test_capo_candidates(tuning, capo):
+    candidates = list(GuitarNoteFreqs().select_tuning(tuning, capo))
+    open_strings = GuitarNoteFreqs.open_string_midis(tuning)
+    assert [_midi(f) for f in candidates] == list(range(open_strings[0] + capo, open_strings[-1] + 25))

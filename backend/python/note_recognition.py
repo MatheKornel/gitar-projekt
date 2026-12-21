@@ -168,10 +168,10 @@ class ShortTimeFT:
 
         return offset_time
 
-    def note_rec(self, max_harmonics, tuning="E"):
-        # gitár hangok frekvenciái
+    def note_rec(self, max_harmonics, tuning="E", capo=0):
+        # gitár hangok frekvenciái (a hangolásban és capóval megszólaltatható hangok)
         guitar_note_freqs = GuitarNoteFreqs()
-        guitar_notes = guitar_note_freqs.select_tuning(tuning)
+        guitar_notes = guitar_note_freqs.select_tuning(tuning, capo)
         guitar_notes_arr = np.asarray(guitar_notes, dtype=float)
 
         # ONSET DETEKTÁLÁS

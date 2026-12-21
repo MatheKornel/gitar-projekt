@@ -23,15 +23,17 @@ class GuitarNoteFreqs:
     def tuning_names(cls):
         return list(cls.TUNING_STEPS) + list(cls.DROP_TUNING_STEPS)
 
+    # a 6 üres húr MIDI hangja; capóval a capo bundjánál megszólaló hang (ehhez képest számít a bund)
     @classmethod
-    def open_string_midis(cls, tuning):
+    def open_string_midis(cls, tuning, capo=0):
         if tuning in cls.DROP_TUNING_STEPS:
             steps = cls.DROP_TUNING_STEPS[tuning]
             open_strings = [midi - steps for midi in cls.STANDARD_TUNING_MIDI]
             open_strings[0] -= cls.DROP_STEPS
-            return open_strings
-        steps = cls.TUNING_STEPS.get(tuning, 0)
-        return [midi - steps for midi in cls.STANDARD_TUNING_MIDI]
+        else:
+            steps = cls.TUNING_STEPS.get(tuning, 0)
+            open_strings = [midi - steps for midi in cls.STANDARD_TUNING_MIDI]
+        return [midi + capo for midi in open_strings]
 
     def __init__(self):
         self.guitar_notes = deque([
@@ -44,11 +46,11 @@ class GuitarNoteFreqs:
 
     # a hangolásban megszólaltatható hangok frekvenciái mélyről felfelé:
     # a legmélyebb üres húrtól a legmagasabb húr 24. bundjáig (standard hangolásoknál 49 hang)
-    def select_tuning(self, tuning):
+    # capóval a legmélyebb hang a capónál megszólaló hang, a legmagasabb nem változik (a capo nem ad új bundot)
+    def select_tuning(self, tuning, capo=0):
                 lower_notes = [77.78, 73.42, 69.30, 65.41, 61.74, 58.27, 55.00, 51.91, 49.00, 46.25, 43.65, 41.20, 38.89]
                 all_notes = list(reversed(lower_notes)) + list(self.guitar_notes) # D#1 (MIDI 27) - E6 (MIDI 88)
 
-                open_strings = self.open_string_midis(tuning)
-                lowest = min(open_strings) - self.LOWEST_NOTE_MIDI
-                highest = max(open_strings) + self.MAX_FRET - self.LOWEST_NOTE_MIDI
+                lowest = min(self.open_string_midis(tuning, capo)) - self.LOWEST_NOTE_MIDI
+                highest = max(self.open_string_midis(tuning)) + self.MAX_FRET - self.LOWEST_NOTE_MIDI
                 return deque(all_notes[lowest:highest + 1])
