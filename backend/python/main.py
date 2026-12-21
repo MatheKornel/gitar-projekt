@@ -82,11 +82,11 @@ class GuitarProjectApp:
         r4.place(x=0, y=140)
 
         tuning_label = ttk.Label(self.root, text="Hangolás:")
-        tuning_label.place(x=100, y=30)
-        tunings = ["E", "D# / Eb", "D", "C# / Db", "C", "B", "A# / Bb", "A", "G# / Ab", "G", "F# / Gb", "F"]
-        self.tunings_combobox = ttk.Combobox(self.root, values=tunings, state="readonly", width=7)
+        tuning_label.place(x=75, y=30)
+        tunings = GuitarNoteFreqs.tuning_names() # standard hangolások, utána a drop hangolások
+        self.tunings_combobox = ttk.Combobox(self.root, values=tunings, state="readonly", width=12)
         self.tunings_combobox.current(0)
-        self.tunings_combobox.place(x=160, y=30)
+        self.tunings_combobox.place(x=135, y=30)
 
         self.loaded_file_label = ttk.Label(self.root)
         self.loaded_file_label.place(x=0, y=180)

@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from guitar_note_freqs import GuitarNoteFreqs
 from main import GuitarProjectApp
 from note_event import NoteEvent
 
@@ -38,6 +39,12 @@ def test_refresh_ui_updates_status_texts(app):
     app.refresh_ui()
     assert app.note_rec_status_label.cget("text") == "Hangfelismerés: kész"
     assert app.loaded_file_label.cget("text") == "Betöltött fájl: nincs"
+
+
+def test_tuning_list_has_standard_and_drop_tunings(app):
+    values = list(app.tunings_combobox.cget("values"))
+    assert values == GuitarNoteFreqs.tuning_names()
+    assert values[0] == "E" and "Drop D" in values
 
 
 @pytest.mark.parametrize("text, expected", [("120", 120), (" 95 ", 95), ("abc", None), ("", None), ("12.5", None), ("0", None), ("-40", None)])

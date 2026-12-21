@@ -62,6 +62,15 @@ def test_sharp_tuning_has_alter(tmp_path):
     assert (first_string.findtext("tuning-step"), first_string.findtext("tuning-alter"), first_string.findtext("tuning-octave")) == ("D", "1", "2")
 
 
+def test_drop_tuning_lowers_only_the_thickest_string(tmp_path):
+    # Drop D: mély D húr (D2), a többi húr standard E; a D2 hang a 6. húr üresen
+    _, root = _export(tmp_path, [_note(38, 0.0, 1.0, 6, 0)], tuning="Drop D")
+    staff_details = root.find("part/measure/attributes/staff-details")
+    tuning = [(t.findtext("tuning-step"), t.findtext("tuning-octave")) for t in staff_details.findall("staff-tuning")]
+    assert tuning == [("D", "2"), ("A", "2"), ("D", "3"), ("G", "3"), ("B", "3"), ("E", "4")]
+    assert _tab_notes(root) == [("D2", None, 6, 0)]
+
+
 def test_tied_parts_keep_string_and_fret(tmp_path):
     # az első hang átlóg az ütemhatáron (3. negyedtől 2 negyed), a második 1,25 negyed hosszú: mindkettő kötött részekre bomlik
     notes = [_note(50, 2.0, 4.5, 4, 12), _note(57, 5.0, 6.25, 3, 14)]
