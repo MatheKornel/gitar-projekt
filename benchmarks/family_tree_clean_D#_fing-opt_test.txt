@@ -1,4 +1,5 @@
 # tuning: 39 44 49 54 58 63				
+# idozites: tab
 MIDI	Onset	Duration	Name	Positions
 51	0	0.48	D#3	1:07
 39	0.48	0.24	D#2	0:00
