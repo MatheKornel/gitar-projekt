@@ -15,6 +15,7 @@ A program célja, hogy egy gitárjátékot tartalmazó audio fájlból értelmes
 - **MusicXML export:** Tabulatúra MusicXML fájlba, hangonként az ujjrend optimalizálás szerinti húrral és bunddal, a választott hangolással. Guitar Pro-ban (File → Import → MusicXML) a hangok így a saját ujjrend szerint jelennek meg (MIDI importnál a Guitar Pro maga választja a lefogást).
 - **Ujjrend optimalizálás:** Saját, kézpozíciós költségmodellen és dinamikus programozáson alapuló ujjrend optimalizálás (C++). Összehasonlításként a Viterbi, a PSO és a Saját + Viterbi algoritmus is választható.
 - **Ujjrend benchmark:** Kézzel ellenőrzött lefogásokat tartalmazó tesztek, amelyeken mind a négy optimalizáló pontossága mérhető és összesíthető.
+- **Hangfelismerés benchmark:** A repó felvételein és az IDMT-SMT-Guitar adathalmazon a felismert hangok összevetése a jelölt hangokkal (TP/FP/FN, Precision, Recall, F1, onset és offset eltérés).
 - **Futásidő mérés:** Mind a négy optimalizáló futásideje mérhető a benchmark tesztjein egyenként, valamint egyre hosszabb (100–10 000 hangos) bemeneteken a skálázódás vizsgálatához.
 - **Grafikus felület:** Egyelőre kezdetleges Tkinter alapú GUI a fájlok betöltéséhez, a spektrogramok összehasonlításához és a funkciók futtatásához.
 
@@ -66,18 +67,24 @@ A csomagolt LilyPond GPL licencű, a licencei a csomag `lilypond/licenses` mapp�
    ```bash
    python backend/python/run_fing_opt_benchmark.py -a all
    ```
-6. Ujjrend optimalizálók futásidejének mérése (`-a`: mint a benchmarknál, `-r`: hány futás átlaga legyen egy mérés, alapértelmezetten 10). Az eredmények a `benchmark_results/futasido_eredmenyek.txt` fájlba kerülnek:
+6. Hangfelismerés benchmark. A `-d` kapcsolóval választható, mely felvételeken fusson: `repo` az `audio_files` mappa felvételein (ez az alapértelmezett), `idmt` az IDMT-SMT-Guitar V2 adathalmazon (helye: `IDMT_DATASET_DIR` környezeti változó vagy `idmt_path.txt`), `all` mindkettőn. A `-c <felvétel>` csak egy felvételt futtat:
+   ```bash
+   python backend/python/run_note_rec_benchmark.py -d all
+   ```
+   - Találat: azonos MIDI hang és legfeljebb 150 ms onset eltérés. A benchmark fájl `# idozites:` sora szerint `felvetel` esetén az időzítés is, `tab` esetén csak a hangsorrend értékelődik ki, benchmark fájl nélkül csak az, hogy lefut-e.
+   - Az összesítés a `benchmark_results/hangfelismeres_osszesitett.txt` (IDMT: `hangfelismeres_idmt_osszesitett.txt`), a hibás hangok listája a `hangfelismeres_benchmark_results.txt` fájlba kerül, felvételenként egy Excelben megnyitható CSV a `benchmark_results/hangfelismeres_csv` mappába.
+7. Ujjrend optimalizálók futásidejének mérése (`-a`: mint a benchmarknál, `-r`: hány futás átlaga legyen egy mérés, alapértelmezetten 10). Az eredmények a `benchmark_results/futasido_eredmenyek.txt` fájlba kerülnek:
    ```bash
    python backend/python/run_fing_opt_timing.py -a all -r 10
    ```
-7. Tesztek futtatása (a C++ optimalizálókat előtte le kell fordítani):
+8. Tesztek futtatása (a C++ optimalizálókat előtte le kell fordítani):
    ```bash
    python -m pytest -q backend/python/tests
    ```
 
    - **Hangfelismerés regressziós teszt:** a benchmark felvételein a felismert hangoknak (onset, offset, MIDI) pontosan egyezniük kell a `backend/python/tests/data/recognition_golden.json` fájlban eltárolt eredménnyel. A két IDMT-SMT-Guitar lick csak akkor fut, ha az adathalmaz mappáját az `IDMT_DATASET_DIR` környezeti változó vagy a projekt gyökerében lévő `idmt_path.txt` megadja, különben kimarad.
    - **Ujjrend regressziós teszt:** a Saját, a Saját + Viterbi és a Viterbi eljárásnak a benchmarkon pontosan ugyanannyi kedvenc és elfogadható lefogást kell adnia, mint eddig. A PSO véletlenszerű, nála csak azt ellenőrzi, hogy lefut.
-   - Ha a hangfelismerés szándékosan változik (és a benchmark alapján jobb lett), a golden fájlt újra kell generálni:
+   - Ha a hangfelismerés szándékosan változik, és a hangfelismerés benchmark alapján jobb lett (az eredményfájlok változását a `git diff` mutatja), a golden fájlt újra kell generálni:
      ```bash
      python backend/python/tests/update_recognition_golden.py
      ```
@@ -101,6 +108,7 @@ gitar-projekt/
 │    │   ├── midi.py                                  # MIDI fájl exportálása
 │    │   ├── musicxml_tab_exporter.py                 # Tabulatúra MusicXML exportja (húr, bund, hangolás)
 │    │   ├── note_event.py                            # Felismert hangok adatmodellje
+│    │   ├── note_rec_evaluation.py                   # Hangfelismerés kiértékelése (párosítás, metrikák, benchmark fájlok beolvasása)
 │    │   ├── note_recognition.py                      # STFT és HS alapú hangfelismerés, offset detektálás
 │    │   ├── onset_detect.py                          # Spectral Flux alapú onset detektálás
 │    │   ├── onset_histogram.py                       # IOI hisztogram és BPM becslés
@@ -108,6 +116,7 @@ gitar-projekt/
 │    │   ├── recognition_pipeline.py                  # A teljes hangfelismerés (szűrés, felismerés, BPM) egy függvényben
 │    │   ├── run_fing_opt_benchmark.py                # Ujjrend benchmark futtatása parancssorból
 │    │   ├── run_fing_opt_timing.py                   # Ujjrend optimalizálók futásidejének mérése parancssorból
+│    │   ├── run_note_rec_benchmark.py                # Hangfelismerés benchmark futtatása parancssorból
 │    │   ├── sheet_music_tab_exporter.py              # Kotta és tabulatúra generálása (music21/LilyPond)
 │    │   ├── spectrograms.py                          # Spektrogramok vizualizációja
 │    │   └── tests/                                   # Tesztek (pytest), benne a regressziós tesztek és a golden fájl
@@ -118,7 +127,7 @@ gitar-projekt/
 │    │   ├── pso_fingering_optimization/              # C++ alapú PSO ujjrend optimalizáló (összehasonlításhoz)
 │    │   ├── viterbi_fingering_optimization/          # C++ alapú Viterbi ujjrend optimalizáló (összehasonlításhoz)
 │    │   └── CMakeLists.txt                           # A C++ optimalizálók fordítása
-├── benchmarks/                                       # Ujjrend benchmark tesztek (elvárt lefogások)
+├── benchmarks/                                       # Benchmark tesztek (elvárt hangok és lefogások)
 ├── benchmark_results/                                # Benchmark eredmények és összesítés
 ├── MIDI_files/                                       # Eddigi tesztek során a legutóbbi generált MIDI fájlok
 ├── MusicXML_files/                                   # A generált MusicXML fájlok

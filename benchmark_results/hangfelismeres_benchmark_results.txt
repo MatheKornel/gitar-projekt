@@ -1,0 +1,96 @@
+--- Hangfelismeres benchmark ---
+
+Futtatas: [A_0-3-5-3-0] (felvetel idozites, hangolas: E)
+  Eredmeny: TP 5, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Idozites: 5/5 talalat 100 ms-on belul | atlagos elteres (ms): onset 6 (+6), offset 42 (-40)
+  Sorrend alapjan: TP 5, FP 0, FN 0
+  Tempo: becsult 120 BPM
+
+Futtatas: [A_clean] (felvetel idozites, hangolas: E)
+  Eredmeny: TP 1, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Idozites: 1/1 talalat 100 ms-on belul | atlagos elteres (ms): onset 6 (+6), offset 383 (-383)
+  Sorrend alapjan: TP 1, FP 0, FN 0
+  Tempo: becsult 120 BPM
+
+Futtatas: [almost_honest_clean] (felvetel idozites, hangolas: E)
+  - FN a(z) 15. hangnal (B2 @6.268 s)
+  - FP a(z) 15. felismert hangnal (G2 @6.281 s)
+  ~ Nagy elteres a(z) 24. hangnal (B2): Vart @10.052 s | Kapott @10.170 s (+118 ms)
+  - FP a(z) 24. felismert hangnal (G2 @10.066 s)
+  - FP a(z) 32. felismert hangnal (A#2 @14.663 s)
+  Eredmeny: TP 32, FP 3, FN 1 | Recall 97.0%, Precision 91.4%, F1 94.1%
+  Idozites: 31/32 talalat 100 ms-on belul | atlagos elteres (ms): onset 11 (+11), offset 15 (-0)
+  Sorrend alapjan: TP 32, FP 3, FN 1
+  Tempo: valos 125, becsult 125 BPM (egyezik)
+
+Futtatas: [e0_clean] (felvetel idozites, hangolas: E)
+  Eredmeny: TP 1, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Idozites: 1/1 talalat 100 ms-on belul | atlagos elteres (ms): onset 1 (+1), offset 21 (+21)
+  Sorrend alapjan: TP 1, FP 0, FN 0
+  Tempo: becsult 120 BPM
+
+Futtatas: [e24_clean] (felvetel idozites, hangolas: E)
+  Eredmeny: TP 1, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Idozites: 1/1 talalat 100 ms-on belul | atlagos elteres (ms): onset 7 (+7), offset 661 (-661)
+  Sorrend alapjan: TP 1, FP 0, FN 0
+  Tempo: becsult 120 BPM
+
+Futtatas: [E_0-3-5-3-0] (felvetel idozites, hangolas: E)
+  - FP a(z) 1. felismert hangnal (E2 @0.929 s)
+  - FN a(z) 1. hangnal (E2 @1.146 s)
+  Eredmeny: TP 4, FP 1, FN 1 | Recall 80.0%, Precision 80.0%, F1 80.0%
+  Idozites: 4/4 talalat 100 ms-on belul | atlagos elteres (ms): onset 5 (+5), offset 97 (+64)
+  Sorrend alapjan: TP 5, FP 0, FN 0
+  Tempo: becsult 120 BPM
+
+Futtatas: [jotun_clean] (felvetel idozites, hangolas: E)
+  - FP a(z) 5. felismert hangnal (F#4 @2.229 s)
+  - FP a(z) 10. felismert hangnal (D#4 @3.077 s)
+  Eredmeny: TP 31, FP 2, FN 0 | Recall 100.0%, Precision 93.9%, F1 96.9%
+  Idozites: 31/31 talalat 100 ms-on belul | atlagos elteres (ms): onset 9 (+8), offset 27 (+4)
+  Sorrend alapjan: TP 31, FP 2, FN 0
+  Tempo: valos 125, becsult 144 BPM (elter)
+
+Futtatas: [ashes_in_your_mouth_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 65, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Tempo: becsult 89 BPM
+
+Futtatas: [breaking_the_law_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 17, FP 1, FN 1 | Recall 94.4%, Precision 94.4%, F1 94.4%
+  Tempo: becsult 129 BPM
+
+Futtatas: [deja_vu_intro_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 19, FP 1, FN 1 | Recall 95.0%, Precision 95.0%, F1 95.0%
+  Tempo: becsult 172 BPM
+
+Futtatas: [deja_vu_main_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 15, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Tempo: becsult 171 BPM
+
+Futtatas: [endgame_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 46, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Tempo: becsult 171 BPM
+
+Futtatas: [family_tree_clean_D#] (tab idozites, hangolas: D# / Eb)
+  Sorrend alapjan: TP 24, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Tempo: becsult 125 BPM
+
+Futtatas: [never_walk_alone_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 24, FP 1, FN 1 | Recall 96.0%, Precision 96.0%, F1 96.0%
+  Tempo: becsult 171 BPM
+
+Futtatas: [powerslave_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 44, FP 1, FN 0 | Recall 100.0%, Precision 97.8%, F1 98.9%
+  Tempo: becsult 210 BPM
+
+Futtatas: [stranger_in_a_strange_land_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 15, FP 0, FN 1 | Recall 93.8%, Precision 100.0%, F1 96.8%
+  Tempo: becsult 110 BPM
+
+Futtatas: [the_loneliness_of_the_long_distance_runner_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 19, FP 1, FN 0 | Recall 100.0%, Precision 95.0%, F1 97.4%
+  Tempo: becsult 171 BPM
+
+Futtatas: [trust_clean] (tab idozites, hangolas: E)
+  Sorrend alapjan: TP 26, FP 0, FN 0 | Recall 100.0%, Precision 100.0%, F1 100.0%
+  Tempo: becsult 125 BPM

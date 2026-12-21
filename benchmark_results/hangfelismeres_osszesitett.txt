@@ -1,0 +1,60 @@
+HANGFELISMERES BENCHMARK - OSSZESITETT EREDMENYEK
+
+Talalat: azonos MIDI es legfeljebb 150 ms onset elteres. Elteresek: a TP hangok atlagos elterese ms-ban, abszolut (elojeles), pozitiv = keses.
+
+Felvetelbol jelolt idozitesu tesztek
+Teszt               | Hangok | TP | FP | FN | Recall | Precision |     F1 | <=100 ms | Onset elt. | Offset elt. | Sorrend F1 |             Tempo
+------------------------------------------------------------------------------------------------------------------------------------------------
+A_0-3-5-3-0         |      5 |  5 |  0 |  0 | 100.0% |    100.0% | 100.0% |        5 |     6 (+6) |    42 (-40) |     100.0% |             -/120
+A_clean             |      1 |  1 |  0 |  0 | 100.0% |    100.0% | 100.0% |        1 |     6 (+6) |  383 (-383) |     100.0% |             -/120
+almost_honest_clean |     33 | 32 |  3 |  1 |  97.0% |     91.4% |  94.1% |       31 |   11 (+11) |     15 (-0) |      94.1% | 125/125 (egyezik)
+e0_clean            |      1 |  1 |  0 |  0 | 100.0% |    100.0% | 100.0% |        1 |     1 (+1) |    21 (+21) |     100.0% |             -/120
+e24_clean           |      1 |  1 |  0 |  0 | 100.0% |    100.0% | 100.0% |        1 |     7 (+7) |  661 (-661) |     100.0% |             -/120
+E_0-3-5-3-0         |      5 |  4 |  1 |  1 |  80.0% |     80.0% |  80.0% |        4 |     5 (+5) |    97 (+64) |     100.0% |             -/120
+jotun_clean         |     31 | 31 |  2 |  0 | 100.0% |     93.9% |  96.9% |       31 |     9 (+8) |     27 (+4) |      96.9% |   125/144 (elter)
+Osszesen            |     77 | 75 |  6 |  2 |  97.4% |     92.6% |  94.9% |       74 |     9 (+8) |    40 (-12) |      96.2% |                  
+
+Tab idozitesu tesztek (csak a hangsorrend szamit)
+Teszt                                            | Hangok | Felismert |  TP | FP | FN | Recall | Precision |     F1 | Becsult tempo
+-----------------------------------------------------------------------------------------------------------------------------------
+ashes_in_your_mouth_clean                        |     65 |        65 |  65 |  0 |  0 | 100.0% |    100.0% | 100.0% |            89
+breaking_the_law_clean                           |     18 |        18 |  17 |  1 |  1 |  94.4% |     94.4% |  94.4% |           129
+deja_vu_intro_clean                              |     20 |        20 |  19 |  1 |  1 |  95.0% |     95.0% |  95.0% |           172
+deja_vu_main_clean                               |     15 |        15 |  15 |  0 |  0 | 100.0% |    100.0% | 100.0% |           171
+endgame_clean                                    |     46 |        46 |  46 |  0 |  0 | 100.0% |    100.0% | 100.0% |           171
+family_tree_clean_D#                             |     24 |        24 |  24 |  0 |  0 | 100.0% |    100.0% | 100.0% |           125
+never_walk_alone_clean                           |     25 |        25 |  24 |  1 |  1 |  96.0% |     96.0% |  96.0% |           171
+powerslave_clean                                 |     44 |        45 |  44 |  1 |  0 | 100.0% |     97.8% |  98.9% |           210
+stranger_in_a_strange_land_clean                 |     16 |        15 |  15 |  0 |  1 |  93.8% |    100.0% |  96.8% |           110
+the_loneliness_of_the_long_distance_runner_clean |     19 |        20 |  19 |  1 |  0 | 100.0% |     95.0% |  97.4% |           171
+trust_clean                                      |     26 |        26 |  26 |  0 |  0 | 100.0% |    100.0% | 100.0% |           125
+Osszesen                                         |    318 |       319 | 314 |  5 |  4 |  98.7% |     98.4% |  98.6% |              
+
+Annotalatlan felvetelek
+Felvetel                           | Hangolas | Felismert hangok | Becsult tempo | Allapot
+------------------------------------------------------------------------------------------
+A_hang                             |        E |                5 |           120 |      ok
+addicted_to_chaos_buildup_clean_D# |  D# / Eb |               33 |           120 |      ok
+addicted_to_chaos_chorus_clean_D#  |  D# / Eb |               50 |           138 |      ok
+alexander_the_great_clean          |        E |               35 |           177 |      ok
+almost_honest                      |        E |               73 |           210 |      ok
+bilewater                          |        E |              117 |            98 |      ok
+breaking_the_law_muted_clean       |        E |               18 |           149 |      ok
+diadems_clean_D#                   |  D# / Eb |               35 |            98 |      ok
+dystopia_clean                     |        E |              116 |           144 |      ok
+e0                                 |        E |                5 |           120 |      ok
+e24                                |        E |                1 |           120 |      ok
+embody_the_invisible_clean_C       |        C |               38 |           144 |      ok
+infinite_dreams_clean              |        E |               56 |           171 |      ok
+losfer_words_clean                 |        E |               91 |           199 |      ok
+PC_1                               |        E |               11 |           210 |      ok
+PC_1_clean                         |        E |                1 |           120 |      ok
+sajat                              |        E |               54 |           125 |      ok
+sajat2_clean_C#                    |  C# / Db |               65 |           125 |      ok
+seek_and_destroy                   |        E |              102 |           210 |      ok
+seek_and_destroy_clean             |        E |               67 |           144 |      ok
+seventh_son_of_a_seventh_son_clean |        E |               43 |           210 |      ok
+she_wolf_clean                     |        E |               89 |           171 |      ok
+take_no_prisoners_clean            |        E |               73 |           210 |      ok
+train_of_consequences_clean_D#     |  D# / Eb |               25 |            81 |      ok
+wasted_years_clean                 |        E |               51 |           208 |      ok

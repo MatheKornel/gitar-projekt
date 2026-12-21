@@ -1,4 +1,4 @@
-# Minden pushnál és PR-nál: C++ optimalizálók fordítása, pytest, ujjrend benchmark.
+# Minden pushnál és PR-nál: C++ optimalizálók fordítása, pytest, ujjrend és hangfelismerés benchmark.
 # A benchmark eredménye a futás naplójában és letölthető artifactként is megvan.
 name: CI
 
@@ -36,6 +36,10 @@ jobs:
 
       - name: Ujjrend benchmark
         run: python backend/python/run_fing_opt_benchmark.py -a all
+
+      # az IDMT adathalmaz nincs a repóban, ezért itt csak az audio_files felvételei futnak
+      - name: Hangfelismerés benchmark
+        run: python backend/python/run_note_rec_benchmark.py -d repo
 
       - uses: actions/upload-artifact@v4
         with:
