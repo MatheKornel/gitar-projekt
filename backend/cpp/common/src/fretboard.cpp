@@ -3,6 +3,7 @@
 
 std::vector<int> FretBoard::openStrings = {40, 45, 50, 55, 59, 64};
 std::vector<std::vector<NotePosition>> FretBoard::fretboard;
+int FretBoard::maxFret = 24;
 
 void FretBoard::SetTuning(const std::vector<int> &newOpenStrings)
 {
@@ -15,11 +16,21 @@ void FretBoard::SetTuning(const std::vector<int> &newOpenStrings)
     fretboard = GenerateFretBoard(); // új hangolásnál a lefogások is megváltoznak
 }
 
+void FretBoard::SetMaxFret(const int newMaxFret)
+{
+    if (newMaxFret < 0 || newMaxFret > 24)
+    {
+        std::cerr << "Ervenytelen legmagasabb bund (0-24 lehet), a jelenlegi marad ervenyben." << std::endl;
+        return;
+    }
+    maxFret = newMaxFret;
+    fretboard = GenerateFretBoard();
+}
+
 std::vector<std::vector<NotePosition>> FretBoard::GenerateFretBoard()
 {
     std::vector<std::vector<NotePosition>> fretboard(89);
     const int numStrings = 6;
-    const int maxFret = 24;
 
     for (int stringIdx = 0; stringIdx < numStrings; stringIdx++)
     {

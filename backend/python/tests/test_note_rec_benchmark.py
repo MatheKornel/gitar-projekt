@@ -124,3 +124,19 @@ def test_broken_benchmark_files_are_reported_not_raised(tmp_path):
     benchmark.run()
     assert "HIBA" in benchmark.summary_text("repo")
     assert "HIBA" in benchmark.summary_text("idmt")
+
+
+# capós felvétel benchmark fájljában a "# tuning:" sor a capóval megemelt húrokat adja (ehhez méri az ujjrend benchmark a lefogásokat),
+# a hangfelismerés a capo nélküli hangolással és a fájlnév szerinti capóval fut
+def test_capo_recording_with_benchmark_file(tmp_path):
+    paths = ProjectPaths(repo_root=str(tmp_path))
+    paths.audio_input_dir.mkdir()
+    paths.benchmarks_dir.mkdir()
+    for name, tuning in (("dal_clean_D_Capo2", "40 45 50 55 59 64"), ("dal_clean_DropD_Capo2", "40 47 52 57 61 66")):
+        (paths.audio_input_dir / f"{name}.wav").write_bytes(b"")
+        (paths.benchmarks_dir / f"{name}_fing-opt_test.txt").write_text(
+            f"# tuning: {tuning}\n# idozites: tab\nMIDI\tOnset\tDuration\tName\tPositions\n40\t0\t0.5\tE2\t0:0\n", encoding="utf-8")
+
+    benchmark = NoteRecBenchmark(paths)
+    benchmark.load_repo_cases()
+    assert [(case["tuning"], case["capo"]) for case in benchmark.cases] == [("D", 2), ("Drop D", 2)]

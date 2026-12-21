@@ -35,6 +35,8 @@ class GuitarProjectApp:
         self.algo = ""
         self.select = tk.IntVar(value=3)
         self.is_note_rec_done = False
+        self.note_rec_tuning = "E"
+        self.note_rec_capo = 0
 
         self._build_ui()
         self.refresh_ui()
@@ -130,6 +132,13 @@ class GuitarProjectApp:
     def _read_capo(self):
         return self.capo_combobox.current()
 
+    # ha a hangolás vagy a capo a hangfelismerés óta megváltozott, szól, hogy a hangfelismerés beállításai maradnak érvényben
+    def _warn_if_settings_changed(self):
+        if self.tunings_combobox.get() != self.note_rec_tuning or self._read_capo() != self.note_rec_capo:
+            capo_text = f"{self.note_rec_capo}. bundon lévő capóval" if self.note_rec_capo else "capo nélkül"
+            print(f"Figyelem: a hangfelismerés {self.note_rec_tuning} hangolással, {capo_text} futott, ez marad érvényben. "
+                  "Az új hangoláshoz vagy capóhoz futtasd újra a hangfelismerést.")
+
     def file_load(self):
         if self.last_opened_dir:
             start_dir = self.last_opened_dir
@@ -168,7 +177,9 @@ class GuitarProjectApp:
         if self.original_audio is None or self.fs is None:
             return
 
-        filtered, notes, bpm = recognize(self.original_audio, self.fs, self.tunings_combobox.get(), self._read_capo())
+        self.note_rec_tuning = self.tunings_combobox.get()
+        self.note_rec_capo = self._read_capo()
+        filtered, notes, bpm = recognize(self.original_audio, self.fs, self.note_rec_tuning, self.note_rec_capo)
         self.current_audio = Audio(original=self.original_audio, filtered=filtered, fs=self.fs)
 
         test_file_name = os.path.splitext(os.path.basename(self.original_filepath))[0] + "_test.txt"
@@ -212,10 +223,13 @@ class GuitarProjectApp:
             print(f"Nem találom a {optimizer.cpp_exe} fájlt!")
             return
 
+        self._warn_if_settings_changed()
         print(f"\n[{self.algo}] Ujjrend optimalizálás indítása...")
-        # capóval a húrok a capónál megszólaló hangra emelkednek, így a bundok a capóhoz képest értendők
-        open_strings = GuitarNoteFreqs.open_string_midis(self.tunings_combobox.get(), self._read_capo())
-        result = optimizer.optimize(open_strings, CppOptimizer.notes_from_events(self.current_notes))
+        # capóval a húrok a capónál megszólaló hangra emelkednek, így a bundok a capóhoz képest értendők,
+        # és a capo fölött csak 24 - capo bund használható
+        open_strings = GuitarNoteFreqs.open_string_midis(self.note_rec_tuning, self.note_rec_capo)
+        max_fret = GuitarNoteFreqs.MAX_FRET - self.note_rec_capo
+        result = optimizer.optimize(open_strings, CppOptimizer.notes_from_events(self.current_notes), max_fret=max_fret)
         print("C++ kimenet:")
         print(result.stdout)
 
@@ -290,8 +304,9 @@ class GuitarProjectApp:
         base_name = os.path.basename(self.original_filepath)
         file_name = os.path.splitext(base_name)[0]
 
+        self._warn_if_settings_changed()
         exporter = MusicXmlTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
-        exporter.create_musicxml(self.current_notes, file_basename=file_name, tuning=self.tunings_combobox.get(), capo=self._read_capo())
+        exporter.create_musicxml(self.current_notes, file_basename=file_name, tuning=self.note_rec_tuning, capo=self.note_rec_capo)
 
     def generate_sheet_music(self, open_pdf=True):
         if not self.current_notes:
@@ -309,8 +324,9 @@ class GuitarProjectApp:
         base_name = os.path.basename(self.original_filepath)
         file_name = os.path.splitext(base_name)[0]
 
+        self._warn_if_settings_changed()
         exporter = SheetMusicTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
-        pdf_path = exporter.create_score(self.current_notes, file_basename=file_name, tuning=self.tunings_combobox.get(), capo=self._read_capo(), open_pdf=open_pdf)
+        pdf_path = exporter.create_score(self.current_notes, file_basename=file_name, tuning=self.note_rec_tuning, capo=self.note_rec_capo, open_pdf=open_pdf)
 
         if pdf_path:
             print(f"PDF generálva: {pdf_path}")

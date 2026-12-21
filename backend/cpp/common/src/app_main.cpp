@@ -68,6 +68,7 @@ int RunFile(const std::string &filePath)
     const auto input = InputNotes::LoadNotes(filePath);
 
     FretBoard::SetTuning(InputNotes::LoadTuning(filePath));
+    FretBoard::SetMaxFret(InputNotes::LoadMaxFret(filePath)); // capóval kevesebb bund használható
 
     if (input.empty())
     {

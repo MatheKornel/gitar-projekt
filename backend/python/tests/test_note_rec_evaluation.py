@@ -109,7 +109,9 @@ def test_load_benchmark_file(tmp_path):
     ([38, 45, 50, 55, 59, 64], "Drop D"),  # a mély húr ugyanaz, mint a D hangolásé, de a többi húr E
     ([38, 43, 48, 53, 57, 62], "D"),
     ([37, 44, 49, 54, 58, 63], "Drop C# / Db"),
-    ([40, 45, 50, 55, 59, 63], "E"),       # ismeretlen hangolás
+    ([40, 45, 50, 55, 59, 63], "E"),       # ismeretlen hangolás: a legmélyebb húr szerinti standard
+    ([38, 45, 50, 55, 57, 62], "D"),       # DADGAD: a legmélyebb húr D, a felismerés D2-től induljon
+    ([38, 45, 50, 54, 57, 62], "D"),       # open D
 ])
 def test_tuning_name(open_strings, expected):
     assert tuning_name(open_strings) == expected

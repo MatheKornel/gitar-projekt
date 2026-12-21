@@ -150,7 +150,8 @@ class NoteRecBenchmark:
                     self.cases.append(case)
                     continue
                 case["kind"] = "felvetel" if benchmark["header"].get("idozites") == "felvetel" else "tab"
-                case["tuning"] = tuning_name(benchmark["open_strings"])
+                # capós felvételnél a "# tuning:" sor a capóval megemelt húrokat adja
+                case["tuning"] = tuning_name([midi - case["capo"] for midi in benchmark["open_strings"]])
                 case["reference"] = benchmark["notes"]
                 if tempo is not None:
                     case["tempo"] = tempo
