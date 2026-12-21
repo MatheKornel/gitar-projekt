@@ -9,10 +9,11 @@ A program célja, hogy egy gitárjátékot tartalmazó audio fájlból értelmes
 - **Zajszűrés:** Sáváteresztő (bandpass) szűrő alkalmazása az alapvető frekvenciatartományon kívüli zajok eltávolítására.
 - **Időzítés (Onset és Offset detektálás):** Spectral Flux módszer alkalmazása STFT alapon. A felismerést Gauss-simítás teszi robusztussá, kiküszöbölve a pengetési mikrozajokból adódó duplikációkat (fals pozitív találatokat). Az offseteket adaptív salience-követés határozza meg.
 - **Hangfelismerés:** STFT és Harmonic Summation (HS) módszerek kombinálása a legstabilabb alaphang (F0) kiválasztására.
-- **Hangolás választás:** Standard E hangolástól F-ig lefelé hangolt gitárok támogatása, a hangfelismerés, a szűrő és a tabulatúra a választott hangoláshoz igazodik.
+- **Hangolás választás:** Standard E hangolástól F-ig lefelé hangolt gitárok, valamint ezek drop változatainak (Drop D-től Drop D# / Eb-ig, a vastag húr egy egész hanggal mélyebb) támogatása, a hangfelismerés, a szűrő és a tabulatúra a választott hangoláshoz igazodik.
+- **Capo:** Az 1–12. bundra tett capo megadható. A hangfelismerés csak a capónál megszólaló legmélyebb hangtól felfelé keres, a tabulatúrán (kotta és MusicXML) a bundok a capóhoz képest értendők, ahogy a tabokon szokás.
 - **Tempó becslés:** Inter-Onset Interval (IOI) hisztogram alapú BPM kalkuláció.
 - **Kotta és MIDI export:** A felismert hangokból automatikus MIDI fájl, valamint LilyPond és music21 segítségével formázott PDF kotta generálása.
-- **MusicXML export:** Tabulatúra MusicXML fájlba, hangonként az ujjrend optimalizálás szerinti húrral és bunddal, a választott hangolással. Guitar Pro-ban (File → Import → MusicXML) a hangok így a saját ujjrend szerint jelennek meg (MIDI importnál a Guitar Pro maga választja a lefogást).
+- **MusicXML export:** Tabulatúra MusicXML fájlba, hangonként az ujjrend optimalizálás szerinti húrral és bunddal, a választott hangolással és capóval. Guitar Pro-ban (File → Import → MusicXML) a hangok így a saját ujjrend szerint jelennek meg (MIDI importnál a Guitar Pro maga választja a lefogást).
 - **Ujjrend optimalizálás:** Saját, kézpozíciós költségmodellen és dinamikus programozáson alapuló ujjrend optimalizálás (C++). Összehasonlításként a Viterbi, a PSO és a Saját + Viterbi algoritmus is választható.
 - **Ujjrend benchmark:** Kézzel ellenőrzött lefogásokat tartalmazó tesztek, amelyeken mind a négy optimalizáló pontossága mérhető és összesíthető.
 - **Hangfelismerés benchmark:** A repó felvételein és az IDMT-SMT-Guitar adathalmazon a felismert hangok összevetése a jelölt hangokkal (TP/FP/FN, Precision, Recall, F1, onset és offset eltérés).
@@ -71,6 +72,7 @@ A csomagolt LilyPond GPL licencű, a licencei a csomag `lilypond/licenses` mapp�
    ```bash
    python backend/python/run_note_rec_benchmark.py -d all
    ```
+   - A hangolás a benchmark fájl `# tuning:` sorából jön, benchmark fájl nélkül a felvétel nevének végéből (pl. `diadems_clean_D#`, drop hangolásnál `valami_clean_DropD`), ennek hiányában standard E.
    - Találat: azonos MIDI hang és legfeljebb 150 ms onset eltérés. A benchmark fájl `# idozites:` sora szerint `felvetel` esetén az időzítés is, `tab` esetén csak a hangsorrend értékelődik ki, benchmark fájl nélkül csak az, hogy lefut-e.
    - Az összesítés a `benchmark_results/hangfelismeres_osszesitett.txt` (IDMT: `hangfelismeres_idmt_osszesitett.txt`), a hibás hangok listája a `hangfelismeres_benchmark_results.txt` fájlba kerül, felvételenként egy Excelben megnyitható CSV a `benchmark_results/hangfelismeres_csv` mappába.
 7. Ujjrend optimalizálók futásidejének mérése (`-a`: mint a benchmarknál, `-r`: hány futás átlaga legyen egy mérés, alapértelmezetten 10). Az eredmények a `benchmark_results/futasido_eredmenyek.txt` fájlba kerülnek:
@@ -102,11 +104,11 @@ gitar-projekt/
 │    │   ├── cpp_optimizer.py                         # A C++ ujjrend optimalizálók hívása (bemenet írása, futtatás, kimenet feldolgozása)
 │    │   ├── data_to_txt_converter.py                 # Felismert hangok mentése Excelbe másolható formában
 │    │   ├── filter.py                                # Sáváteresztő szűrő
-│    │   ├── guitar_note_freqs.py                     # Gitár hangok frekvenciái és hangolások
+│    │   ├── guitar_note_freqs.py                     # Gitár hangok frekvenciái, hangolások (standard, drop) és capo
 │    │   ├── lilypond_locator.py                      # A LilyPond megkeresése (környezeti változó, lilypond_path.txt, csomagolt, PATH stb.)
 │    │   ├── main.py                                  # GUI és a program belépési pontja
 │    │   ├── midi.py                                  # MIDI fájl exportálása
-│    │   ├── musicxml_tab_exporter.py                 # Tabulatúra MusicXML exportja (húr, bund, hangolás)
+│    │   ├── musicxml_tab_exporter.py                 # Tabulatúra MusicXML exportja (húr, bund, hangolás, capo)
 │    │   ├── note_event.py                            # Felismert hangok adatmodellje
 │    │   ├── note_rec_evaluation.py                   # Hangfelismerés kiértékelése (párosítás, metrikák, benchmark fájlok beolvasása)
 │    │   ├── note_recognition.py                      # STFT és HS alapú hangfelismerés, offset detektálás
