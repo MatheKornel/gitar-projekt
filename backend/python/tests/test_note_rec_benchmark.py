@@ -15,6 +15,10 @@ def test_tuning_from_file_name():
     assert tuning_from_file_name("embody_the_invisible_clean_C") == "C"
     assert tuning_from_file_name("wasted_years_clean") == "E"
     assert tuning_from_file_name("e24") == "E"
+    assert tuning_from_file_name("valami_clean_DropD") == "Drop D"
+    assert tuning_from_file_name("valami_clean_DropC#") == "Drop C# / Db"
+    assert tuning_from_file_name("valami_clean_DropDb") == "Drop C# / Db"
+    assert tuning_from_file_name("valami_clean_Drop") == "E"
 
 
 def test_tempo_label():

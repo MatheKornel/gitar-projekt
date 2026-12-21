@@ -103,6 +103,18 @@ def test_load_benchmark_file(tmp_path):
     assert benchmark["notes"] == [(1.233, 1.474, 64)]
 
 
+@pytest.mark.parametrize("open_strings, expected", [
+    ([40, 45, 50, 55, 59, 64], "E"),
+    ([36, 41, 46, 51, 55, 60], "C"),
+    ([38, 45, 50, 55, 59, 64], "Drop D"),  # a mély húr ugyanaz, mint a D hangolásé, de a többi húr E
+    ([38, 43, 48, 53, 57, 62], "D"),
+    ([37, 44, 49, 54, 58, 63], "Drop C# / Db"),
+    ([40, 45, 50, 55, 59, 63], "E"),       # ismeretlen hangolás
+])
+def test_tuning_name(open_strings, expected):
+    assert tuning_name(open_strings) == expected
+
+
 def test_load_idmt_annotation(tmp_path):
     path = tmp_path / "proba.xml"
     path.write_text("<instrumentRecording><transcription>"

@@ -34,11 +34,14 @@ def note_name(midi):
     return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
-# a fájlnév végi hangolás jelölés (pl. diadems_clean_D#), ennek hiányában standard E
+# a fájlnév végi hangolás jelölés (pl. diadems_clean_D#, drop hangolásnál valami_clean_DropD), ennek hiányában standard E
 def tuning_from_file_name(name):
     suffix = name.rsplit("_", 1)[-1]
     for tuning in GuitarNoteFreqs.TUNING_STEPS:
         if suffix in tuning.split(" / "):
+            return tuning
+    for tuning in GuitarNoteFreqs.DROP_TUNING_STEPS:
+        if suffix.startswith("Drop") and suffix[len("Drop"):] in tuning[len("Drop "):].split(" / "):
             return tuning
     return "E"
 
