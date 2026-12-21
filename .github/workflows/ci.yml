@@ -41,7 +41,9 @@ jobs:
       - name: Hangfelismerés benchmark
         run: python backend/python/run_note_rec_benchmark.py -d repo
 
+      # akkor is feltöltjük, ha egy korábbi lépés hibával állt le, mert ilyenkor kellenek leginkább az eredmények
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: benchmark-eredmenyek
           path: benchmark_results/

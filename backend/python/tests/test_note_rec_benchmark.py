@@ -78,3 +78,27 @@ def test_failed_recognition_is_reported_not_raised(tmp_path):
     assert benchmark.has_errors()
     assert "HIBA" in benchmark.summary_text("repo")
     assert "[!] HIBA" in benchmark.results_text("repo")
+
+
+def test_broken_benchmark_files_are_reported_not_raised(tmp_path):
+    paths = ProjectPaths(repo_root=str(tmp_path))
+    paths.audio_input_dir.mkdir()
+    paths.benchmarks_dir.mkdir()
+    for name, content in (("rovid_sor", "MIDI\tOnset\tDuration\n64\t1.2\n"),
+                          ("rossz_tempo", "# tempo: 119.5\nMIDI\tOnset\tDuration\n64\t1.2\t0.3\n")):
+        (paths.audio_input_dir / f"{name}.wav").write_bytes(b"")
+        (paths.benchmarks_dir / f"{name}_fing-opt_test.txt").write_text(content, encoding="utf-8")
+    annotation_dir = tmp_path / "idmt" / "dataset2" / "annotation"
+    annotation_dir.mkdir(parents=True)
+    (annotation_dir / "AR_Lick1_FN.xml").write_text("<r><event><onsetSec>1.0</onsetSec><pitch>45</pitch></event></r>",
+                                                    encoding="utf-8")
+
+    benchmark = NoteRecBenchmark(paths)
+    benchmark.load_repo_cases()
+    benchmark.load_idmt_cases(tmp_path / "idmt")
+    assert len(benchmark.cases) == 3
+    assert all("error" in case for case in benchmark.cases)
+
+    benchmark.run()
+    assert "HIBA" in benchmark.summary_text("repo")
+    assert "HIBA" in benchmark.summary_text("idmt")

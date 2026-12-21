@@ -121,3 +121,10 @@ def test_idmt_group():
     assert idmt_group("AR_Lick11_FNVSBHD") is None
     assert idmt_group("AR_Lick1_FVSDN") is None
     assert idmt_group("AR_A_muted5") is None
+
+
+def test_matching_finds_maximum_number_of_pairs():
+    # mohó párosításnál az 1.05-ös hang az 1.00-s referenciát venné el, és csak 1 pár lenne
+    reference = [(1.0, 1.1, 64), (1.1, 1.2, 64)]
+    detected = [(1.05, 1.1, 64), (0.88, 1.0, 64)]
+    assert match_notes(reference, detected) == [(0, 1), (1, 0)]

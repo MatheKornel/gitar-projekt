@@ -13,8 +13,8 @@ import time
 
 from config_paths import ProjectPaths
 from guitar_note_freqs import GuitarNoteFreqs
-from note_rec_evaluation import (ACCEPTABLE_DEVIATION, MATCH_TOLERANCE, aligned_rows, evaluate, idmt_annotation_path,
-                                 idmt_audio_path, idmt_dataset_dir, idmt_group, load_benchmark_file, load_idmt_annotation,
+from note_rec_evaluation import (ACCEPTABLE_DEVIATION, MATCH_TOLERANCE, aligned_rows, evaluate, idmt_audio_path,
+                                 idmt_dataset_dir, idmt_group, load_benchmark_file, load_idmt_annotation,
                                  precision_recall_f1, sequence_score, summarize, time_difference, tuning_name)
 from recognition_pipeline import load_audio, recognize
 
@@ -119,12 +119,18 @@ class NoteRecBenchmark:
                     "tuning": tuning_from_file_name(name)}
             benchmark_path = self.paths.benchmarks_dir / f"{name}_fing-opt_test.txt"
             if benchmark_path.is_file():
-                benchmark = load_benchmark_file(benchmark_path)
+                try:
+                    benchmark = load_benchmark_file(benchmark_path)
+                    tempo = int(benchmark["header"]["tempo"]) if "tempo" in benchmark["header"] else None
+                except Exception as e:
+                    case["error"] = f"hibas benchmark fajl: {type(e).__name__}: {e}"
+                    self.cases.append(case)
+                    continue
                 case["kind"] = "felvetel" if benchmark["header"].get("idozites") == "felvetel" else "tab"
                 case["tuning"] = tuning_name(benchmark["open_strings"])
                 case["reference"] = benchmark["notes"]
-                if "tempo" in benchmark["header"]:
-                    case["tempo"] = int(benchmark["header"]["tempo"])
+                if tempo is not None:
+                    case["tempo"] = tempo
             self.cases.append(case)
 
     # az IDMT dataset2 mono és poly felvételei; mind standard E hangolású
@@ -135,9 +141,13 @@ class NoteRecBenchmark:
                 name = annotation_path.stem
                 if (only and name != only) or f"idmt_{idmt_group(name)}" != kind:
                     continue
-                self.cases.append({"name": name, "dataset": "idmt", "audio": idmt_audio_path(dataset_dir, name),
-                                   "kind": kind, "tuning": "E",
-                                   "reference": load_idmt_annotation(idmt_annotation_path(dataset_dir, name))})
+                case = {"name": name, "dataset": "idmt", "audio": idmt_audio_path(dataset_dir, name), "kind": kind,
+                        "tuning": "E"}
+                try:
+                    case["reference"] = load_idmt_annotation(annotation_path)
+                except Exception as e:
+                    case["error"] = f"hibas annotacio: {type(e).__name__}: {e}"
+                self.cases.append(case)
 
     def run_case(self, case):
         start = time.perf_counter()
@@ -159,11 +169,14 @@ class NoteRecBenchmark:
         if case["kind"] in TIMED_KINDS:
             case["evaluation"] = evaluate(case["reference"], detected)
 
+    # a betöltéskor hibásnak talált felvételeken (benchmark fájl, annotáció) a hangfelismerés nem fut
     def run(self):
         for idx, case in enumerate(self.cases):
-            self.run_case(case)
-            status = case["error"] if "error" in case else f"{len(case['detected'])} hang"
-            print(f"[{idx + 1}/{len(self.cases)}] {case['name']}: {status} ({case['runtime']:.1f} s)")
+            if "error" not in case:
+                self.run_case(case)
+            status = f"HIBA: {case['error']}" if "error" in case else f"{len(case['detected'])} hang"
+            runtime = f" ({case['runtime']:.1f} s)" if "runtime" in case else ""
+            print(f"[{idx + 1}/{len(self.cases)}] {case['name']}: {status}{runtime}")
 
     def has_errors(self):
         return any("error" in case for case in self.cases)
@@ -245,7 +258,7 @@ class NoteRecBenchmark:
         sequence_total = {"tp": 0, "fp": 0, "fn": 0}
         for case in self.group(kind):
             if "error" in case:
-                rows.append([case["name"], len(case["reference"]), "HIBA"] + [""] * 10)
+                rows.append([case["name"], len(case.get("reference", [])), "HIBA"] + [""] * 10)
                 continue
             s = summarize([case["evaluation"]])
             evaluations.append(case["evaluation"])
@@ -270,7 +283,7 @@ class NoteRecBenchmark:
         total = {"tp": 0, "fp": 0, "fn": 0}
         for case in self.group("tab"):
             if "error" in case:
-                rows.append([case["name"], len(case["reference"]), "HIBA"] + [""] * 7)
+                rows.append([case["name"], len(case.get("reference", [])), "HIBA"] + [""] * 7)
                 continue
             sequence = case["sequence"]
             for key in total:

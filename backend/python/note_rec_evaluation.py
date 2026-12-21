@@ -5,6 +5,9 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+
 from config_paths import ProjectPaths
 from guitar_note_freqs import GuitarNoteFreqs
 
@@ -102,29 +105,28 @@ def time_difference(a, b):
     return round(abs(a - b), 6)
 
 
-# referencia és felismert hangok párosítása: azonos MIDI és legfeljebb MATCH_TOLERANCE onset eltérés,
-# mindig a legkisebb eltérésű pár kerül be előbb, egy hang csak egy párban lehet
+# referencia és felismert hangok párosítása: azonos MIDI és legfeljebb MATCH_TOLERANCE onset eltérés, egy hang csak
+# egy párban lehet; a lehető legtöbb pár, ezen belül a legkisebb összes onset eltérés
 # visszaad: (referencia index, felismert index) párok a referencia sorrendjében
 def match_notes(reference, detected):
-    candidates = []
-    for r in range(len(reference)):
-        for d in range(len(detected)):
-            if reference[r][2] != detected[d][2]:
-                continue
-            diff = time_difference(reference[r][0], detected[d][0])
-            if diff <= MATCH_TOLERANCE:
-                candidates.append((diff, r, d))
-    candidates.sort()
-
-    used_ref = set()
-    used_det = set()
     pairs = []
-    for _, r, d in candidates:
-        if r in used_ref or d in used_det:
-            continue
-        used_ref.add(r)
-        used_det.add(d)
-        pairs.append((r, d))
+    for midi in {note[2] for note in reference} & {note[2] for note in detected}:
+        ref_idx = [r for r in range(len(reference)) if reference[r][2] == midi]
+        det_idx = [d for d in range(len(detected)) if detected[d][2] == midi]
+
+        # a tűrésen kívüli pár költsége nagyobb, mint az összes tűrésen belüli együtt, így előbb a párok száma maximális
+        invalid_cost = MATCH_TOLERANCE * (min(len(ref_idx), len(det_idx)) + 1)
+        cost = np.full((len(ref_idx), len(det_idx)), invalid_cost)
+        for i in range(len(ref_idx)):
+            for j in range(len(det_idx)):
+                diff = time_difference(reference[ref_idx[i]][0], detected[det_idx[j]][0])
+                if diff <= MATCH_TOLERANCE:
+                    cost[i, j] = diff
+
+        rows, cols = linear_sum_assignment(cost)
+        for i, j in zip(rows, cols):
+            if cost[i, j] < invalid_cost:
+                pairs.append((ref_idx[i], det_idx[j]))
     pairs.sort()
     return pairs
 
