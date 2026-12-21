@@ -72,7 +72,7 @@ A csomagolt LilyPond GPL licencű, a licencei a csomag `lilypond/licenses` mapp�
    ```bash
    python backend/python/run_note_rec_benchmark.py -d all
    ```
-   - A hangolás a benchmark fájl `# tuning:` sorából jön, benchmark fájl nélkül a felvétel nevének végéből (pl. `diadems_clean_D#`, drop hangolásnál `valami_clean_DropD`), ennek hiányában standard E.
+   - A hangolás a benchmark fájl `# tuning:` sorából jön, benchmark fájl nélkül a felvétel nevének végéből (pl. `diadems_clean_D#`, drop hangolásnál `valami_clean_DropD`), ennek hiányában standard E. A capót a név végi `_CapoN` jelölés adja meg (pl. `youthanasia_clean_Capo3`, hangolással együtt `valami_clean_DropD_Capo3`).
    - Találat: azonos MIDI hang és legfeljebb 150 ms onset eltérés. A benchmark fájl `# idozites:` sora szerint `felvetel` esetén az időzítés is, `tab` esetén csak a hangsorrend értékelődik ki, benchmark fájl nélkül csak az, hogy lefut-e.
    - Az összesítés a `benchmark_results/hangfelismeres_osszesitett.txt` (IDMT: `hangfelismeres_idmt_osszesitett.txt`), a hibás hangok listája a `hangfelismeres_benchmark_results.txt` fájlba kerül, felvételenként egy Excelben megnyitható CSV a `benchmark_results/hangfelismeres_csv` mappába.
 7. Ujjrend optimalizálók futásidejének mérése (`-a`: mint a benchmarknál, `-r`: hány futás átlaga legyen egy mérés, alapértelmezetten 10). Az eredmények a `benchmark_results/futasido_eredmenyek.txt` fájlba kerülnek:

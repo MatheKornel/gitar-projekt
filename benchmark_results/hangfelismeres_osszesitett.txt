@@ -31,30 +31,35 @@ trust_clean                                      |     26 |        26 |  26 |  0
 Osszesen                                         |    318 |       319 | 314 |  5 |  4 |  98.7% |     98.4% |  98.6% |              
 
 Annotalatlan felvetelek
-Felvetel                           | Hangolas | Felismert hangok | Becsult tempo | Allapot
-------------------------------------------------------------------------------------------
-A_hang                             |        E |                5 |           120 |      ok
-addicted_to_chaos_buildup_clean_D# |  D# / Eb |               33 |           120 |      ok
-addicted_to_chaos_chorus_clean_D#  |  D# / Eb |               50 |           138 |      ok
-alexander_the_great_clean          |        E |               35 |           177 |      ok
-almost_honest                      |        E |               73 |           210 |      ok
-bilewater                          |        E |              117 |            98 |      ok
-breaking_the_law_muted_clean       |        E |               18 |           149 |      ok
-diadems_clean_D#                   |  D# / Eb |               35 |            98 |      ok
-dystopia_clean                     |        E |              116 |           144 |      ok
-e0                                 |        E |                5 |           120 |      ok
-e24                                |        E |                1 |           120 |      ok
-embody_the_invisible_clean_C       |        C |               38 |           144 |      ok
-infinite_dreams_clean              |        E |               56 |           171 |      ok
-losfer_words_clean                 |        E |               91 |           199 |      ok
-PC_1                               |        E |               11 |           210 |      ok
-PC_1_clean                         |        E |                1 |           120 |      ok
-sajat                              |        E |               54 |           125 |      ok
-sajat2_clean_C#                    |  C# / Db |               65 |           125 |      ok
-seek_and_destroy                   |        E |              102 |           210 |      ok
-seek_and_destroy_clean             |        E |               67 |           144 |      ok
-seventh_son_of_a_seventh_son_clean |        E |               43 |           210 |      ok
-she_wolf_clean                     |        E |               89 |           171 |      ok
-take_no_prisoners_clean            |        E |               73 |           210 |      ok
-train_of_consequences_clean_D#     |  D# / Eb |               25 |            81 |      ok
-wasted_years_clean                 |        E |               51 |           208 |      ok
+Felvetel                           |     Hangolas | Felismert hangok | Becsult tempo | Allapot
+----------------------------------------------------------------------------------------------
+A_hang                             |            E |                5 |           120 |      ok
+addicted_to_chaos_buildup_clean_D# |      D# / Eb |               33 |           120 |      ok
+addicted_to_chaos_chorus_clean_D#  |      D# / Eb |               50 |           138 |      ok
+alexander_the_great_clean          |            E |               35 |           177 |      ok
+almost_honest                      |            E |               73 |           210 |      ok
+bilewater                          |            E |              117 |            98 |      ok
+breaking_the_law_clean_Capo5       |    E, capo 5 |               18 |            89 |      ok
+breaking_the_law_muted_clean       |            E |               18 |           149 |      ok
+colony_intro_clean_DropD           |       Drop D |               55 |           185 |      ok
+colony_main_clean_DropD            |       Drop D |               54 |           210 |      ok
+diadems_clean_D#                   |      D# / Eb |               35 |            98 |      ok
+dystopia_clean                     |            E |              116 |           144 |      ok
+e0                                 |            E |                5 |           120 |      ok
+e24                                |            E |                1 |           120 |      ok
+embody_the_invisible_clean_C       |            C |               38 |           144 |      ok
+foregone_pt2_clean_DropA#          | Drop A# / Bb |               45 |           171 |      ok
+infinite_dreams_clean              |            E |               56 |           171 |      ok
+losfer_words_clean                 |            E |               91 |           199 |      ok
+PC_1                               |            E |               11 |           210 |      ok
+PC_1_clean                         |            E |                1 |           120 |      ok
+sajat                              |            E |               54 |           125 |      ok
+sajat2_clean_C#                    |      C# / Db |               65 |           125 |      ok
+seek_and_destroy                   |            E |              102 |           210 |      ok
+seek_and_destroy_clean             |            E |               67 |           144 |      ok
+seventh_son_of_a_seventh_son_clean |            E |               43 |           210 |      ok
+she_wolf_clean                     |            E |               89 |           171 |      ok
+take_no_prisoners_clean            |            E |               73 |           210 |      ok
+train_of_consequences_clean_D#     |      D# / Eb |               25 |            81 |      ok
+wasted_years_clean                 |            E |               51 |           208 |      ok
+youthanasia_clean_Capo3            |    E, capo 3 |               27 |           144 |      ok

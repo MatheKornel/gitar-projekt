@@ -34,9 +34,22 @@ def note_name(midi):
     return f"{NOTE_NAMES[midi % 12]}{midi // 12 - 1}"
 
 
+# a fájlnév végi capo jelölés (pl. youthanasia_clean_Capo3): (név a jelölés nélkül, capo bundja), ennek hiányában (név, 0)
+def split_capo_suffix(name):
+    base, _, suffix = name.rpartition("_")
+    if base and suffix.startswith("Capo") and suffix[len("Capo"):].isdigit():
+        return base, int(suffix[len("Capo"):])
+    return name, 0
+
+
+def capo_from_file_name(name):
+    return split_capo_suffix(name)[1]
+
+
 # a fájlnév végi hangolás jelölés (pl. diadems_clean_D#, drop hangolásnál valami_clean_DropD), ennek hiányában standard E
+# capóval a hangolás jelölés a capo jelölés előtt van (pl. valami_clean_DropD_Capo3)
 def tuning_from_file_name(name):
-    suffix = name.rsplit("_", 1)[-1]
+    suffix = split_capo_suffix(name)[0].rsplit("_", 1)[-1]
     for tuning in GuitarNoteFreqs.TUNING_STEPS:
         if suffix in tuning.split(" / "):
             return tuning
@@ -44,6 +57,13 @@ def tuning_from_file_name(name):
         if suffix.startswith("Drop") and suffix[len("Drop"):] in tuning[len("Drop "):].split(" / "):
             return tuning
     return "E"
+
+
+# a felvétel hangolása az eredményekben, capóval együtt (pl. "E, capo 5")
+def tuning_label(case):
+    if case["capo"] > 0:
+        return f"{case['tuning']}, capo {case['capo']}"
+    return case["tuning"]
 
 
 def tempo_label(real, estimated):
@@ -119,7 +139,7 @@ class NoteRecBenchmark:
             if only and name != only:
                 continue
             case = {"name": name, "dataset": "repo", "audio": audio_path, "kind": "annotalatlan",
-                    "tuning": tuning_from_file_name(name)}
+                    "tuning": tuning_from_file_name(name), "capo": capo_from_file_name(name)}
             benchmark_path = self.paths.benchmarks_dir / f"{name}_fing-opt_test.txt"
             if benchmark_path.is_file():
                 try:
@@ -145,7 +165,7 @@ class NoteRecBenchmark:
                 if (only and name != only) or f"idmt_{idmt_group(name)}" != kind:
                     continue
                 case = {"name": name, "dataset": "idmt", "audio": idmt_audio_path(dataset_dir, name), "kind": kind,
-                        "tuning": "E"}
+                        "tuning": "E", "capo": 0}
                 try:
                     case["reference"] = load_idmt_annotation(annotation_path)
                 except Exception as e:
@@ -157,7 +177,7 @@ class NoteRecBenchmark:
         try:
             audio, fs = load_audio(case["audio"])
             with contextlib.redirect_stdout(io.StringIO()):
-                _, notes, bpm = recognize(audio, fs, case["tuning"])
+                _, notes, bpm = recognize(audio, fs, case["tuning"], case["capo"])
         except Exception as e:
             case["error"] = f"{type(e).__name__}: {e}"
             return
@@ -215,7 +235,7 @@ class NoteRecBenchmark:
         return [text for _, text in events]
 
     def case_report(self, case):
-        lines = [f"Futtatas: [{case['name']}] ({KIND_LABELS[case['kind']]}, hangolas: {case['tuning']})"]
+        lines = [f"Futtatas: [{case['name']}] ({KIND_LABELS[case['kind']]}, hangolas: {tuning_label(case)})"]
         if "error" in case:
             lines.append(f"  [!] HIBA: {case['error']}")
             return lines
@@ -305,9 +325,9 @@ class NoteRecBenchmark:
         rows = []
         for case in self.group("annotalatlan"):
             if "error" in case:
-                rows.append([case["name"], case["tuning"], "", "", f"HIBA: {case['error']}"])
+                rows.append([case["name"], tuning_label(case), "", "", f"HIBA: {case['error']}"])
             else:
-                rows.append([case["name"], case["tuning"], len(case["detected"]), case["bpm"], "ok"])
+                rows.append([case["name"], tuning_label(case), len(case["detected"]), case["bpm"], "ok"])
         return format_table(headers, rows)
 
     def summary_text(self, dataset):

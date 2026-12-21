@@ -6,7 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config_paths import ProjectPaths
 from note_rec_evaluation import evaluate
-from run_note_rec_benchmark import NoteRecBenchmark, csv_rows, format_table, note_name, tempo_label, tuning_from_file_name
+from run_note_rec_benchmark import (NoteRecBenchmark, capo_from_file_name, csv_rows, format_table, note_name, tempo_label,
+                                    tuning_from_file_name, tuning_label)
 
 
 def test_tuning_from_file_name():
@@ -19,6 +20,23 @@ def test_tuning_from_file_name():
     assert tuning_from_file_name("valami_clean_DropC#") == "Drop C# / Db"
     assert tuning_from_file_name("valami_clean_DropDb") == "Drop C# / Db"
     assert tuning_from_file_name("valami_clean_Drop") == "E"
+    assert tuning_from_file_name("youthanasia_clean_Capo3") == "E"
+    assert tuning_from_file_name("valami_clean_DropD_Capo3") == "Drop D"
+    assert tuning_from_file_name("valami_clean_D#_Capo2") == "D# / Eb"
+
+
+def test_capo_from_file_name():
+    assert capo_from_file_name("youthanasia_clean_Capo3") == 3
+    assert capo_from_file_name("breaking_the_law_clean_Capo5") == 5
+    assert capo_from_file_name("valami_clean_DropD_Capo12") == 12
+    assert capo_from_file_name("wasted_years_clean") == 0
+    assert capo_from_file_name("valami_clean_Capo") == 0
+    assert capo_from_file_name("Capo3") == 0  # csak a név végi jelölés számít
+
+
+def test_tuning_label():
+    assert tuning_label({"tuning": "E", "capo": 0}) == "E"
+    assert tuning_label({"tuning": "Drop D", "capo": 3}) == "Drop D, capo 3"
 
 
 def test_tempo_label():
@@ -74,8 +92,8 @@ def test_failed_recognition_is_reported_not_raised(tmp_path):
     broken.write_bytes(b"nem wav")
     benchmark = NoteRecBenchmark(ProjectPaths())
     benchmark.cases = [
-        {"name": "hibas", "dataset": "repo", "audio": broken, "kind": "annotalatlan", "tuning": "E"},
-        {"name": "hibas_felvetel", "dataset": "repo", "audio": broken, "kind": "felvetel", "tuning": "E",
+        {"name": "hibas", "dataset": "repo", "audio": broken, "kind": "annotalatlan", "tuning": "E", "capo": 0},
+        {"name": "hibas_felvetel", "dataset": "repo", "audio": broken, "kind": "felvetel", "tuning": "E", "capo": 0,
          "reference": [(1.0, 1.5, 64)]},
     ]
     benchmark.run()
