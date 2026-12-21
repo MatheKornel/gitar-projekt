@@ -1,0 +1,48 @@
+# A hangfelismerés benchmark szkript (run_note_rec_benchmark.py) segédfüggvényeinek tesztjei.
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from config_paths import ProjectPaths
+from note_rec_evaluation import evaluate
+from run_note_rec_benchmark import NoteRecBenchmark, format_table, note_name, tempo_label, tuning_from_file_name
+
+
+def test_tuning_from_file_name():
+    assert tuning_from_file_name("diadems_clean_D#") == "D# / Eb"
+    assert tuning_from_file_name("sajat2_clean_C#") == "C# / Db"
+    assert tuning_from_file_name("embody_the_invisible_clean_C") == "C"
+    assert tuning_from_file_name("wasted_years_clean") == "E"
+    assert tuning_from_file_name("e24") == "E"
+
+
+def test_tempo_label():
+    assert tempo_label(125, 125) == "egyezik"
+    assert tempo_label(72, 144) == "dupla"
+    assert tempo_label(120, 61) == "fele"
+    assert tempo_label(125, 144) == "elter"
+
+
+def test_note_name():
+    assert note_name(40) == "E2"
+    assert note_name(66) == "F#4"
+
+
+def test_format_table_aligns_columns():
+    lines = format_table(["Teszt", "TP"], [["jotun_clean", 31], ["a", 5]])
+    assert lines[0] == "Teszt       | TP"
+    assert lines[2] == "jotun_clean | 31"
+    assert lines[3] == "a           |  5"
+
+
+def test_detail_lines_in_time_order():
+    reference = [(1.0, 1.5, 64), (1.5, 2.0, 59), (2.0, 2.5, 64)]
+    detected = [(1.12, 1.5, 64), (1.6, 2.0, 60), (2.0, 2.5, 64)]
+    case = {"reference": reference, "detected": detected, "evaluation": evaluate(reference, detected)}
+    lines = NoteRecBenchmark(ProjectPaths()).detail_lines(case)
+    assert lines == [
+        "  ~ Nagy elteres a(z) 1. hangnal (E4): Vart @1.000 s | Kapott @1.120 s (+120 ms)",
+        "  - FN a(z) 2. hangnal (B3 @1.500 s)",
+        "  - FP a(z) 2. felismert hangnal (C4 @1.600 s)",
+    ]
