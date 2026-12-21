@@ -4,20 +4,22 @@ class GuitarNoteFreqs:
     TUNING_STEPS = {
                     "E": 0, "D# / Eb": 1, "D": 2, "C# / Db": 3,
                     "C": 4, "B": 5, "A# / Bb": 6, "A": 7,
-                    "G# / Ab": 8, "G": 9, "F# / Gb": 10, "F": 11
+                    "G# / Ab": 8, "G": 9, "F# / Gb": 10, "F": 11,
+                    "Mély E": 12  # egy oktávval a standard E alatt
                     }
 
     DROP_TUNING_STEPS = {
                     "Drop D": 0, "Drop C# / Db": 1, "Drop C": 2, "Drop B": 3,
                     "Drop A# / Bb": 4, "Drop A": 5, "Drop G# / Ab": 6, "Drop G": 7,
-                    "Drop F# / Gb": 8, "Drop F": 9, "Drop E": 10, "Drop D# / Eb": 11
+                    "Drop F# / Gb": 8, "Drop F": 9, "Drop E": 10, "Drop D# / Eb": 11,
+                    "Mély Drop D": 12  # a mély E hangolás drop változata
                     }
 
     STANDARD_TUNING_MIDI = [40, 45, 50, 55, 59, 64]
     DROP_STEPS = 2            # ennyi félhanggal mélyebb drop hangolásnál a vastag húr
     MAX_FRET = 24             # a legmagasabb bund
     MAX_CAPO = 12             # a capo legfeljebb ennyiedik bundra tehető
-    LOWEST_NOTE_MIDI = 27     # a frekvencia táblázat legmélyebb hangja (D#1, a Drop D# / Eb vastag húrja)
+    LOWEST_NOTE_MIDI = 26     # a frekvencia táblázat legmélyebb hangja (D1, a Mély Drop D vastag húrja)
 
     # az összes választható hangolás neve: előbb a standardok, utána a drop hangolások
     @classmethod
@@ -49,8 +51,8 @@ class GuitarNoteFreqs:
     # a legmélyebb üres húrtól a legmagasabb húr 24. bundjáig (standard hangolásoknál 49 hang)
     # capóval a legmélyebb hang a capónál megszólaló hang, a legmagasabb nem változik (a capo nem ad új bundot)
     def select_tuning(self, tuning, capo=0):
-                lower_notes = [77.78, 73.42, 69.30, 65.41, 61.74, 58.27, 55.00, 51.91, 49.00, 46.25, 43.65, 41.20, 38.89]
-                all_notes = list(reversed(lower_notes)) + list(self.guitar_notes) # D#1 (MIDI 27) - E6 (MIDI 88)
+                lower_notes = [77.78, 73.42, 69.30, 65.41, 61.74, 58.27, 55.00, 51.91, 49.00, 46.25, 43.65, 41.20, 38.89, 36.71]
+                all_notes = list(reversed(lower_notes)) + list(self.guitar_notes)
 
                 lowest = min(self.open_string_midis(tuning, capo)) - self.LOWEST_NOTE_MIDI
                 highest = max(self.open_string_midis(tuning)) + self.MAX_FRET - self.LOWEST_NOTE_MIDI

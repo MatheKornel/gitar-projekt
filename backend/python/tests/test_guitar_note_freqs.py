@@ -17,9 +17,9 @@ def _midi(freq):
 
 def test_tuning_names_standard_first_then_drop():
     names = GuitarNoteFreqs.tuning_names()
-    assert len(names) == 24
-    assert names[0] == "E" and names[11] == "F"
-    assert names[12] == "Drop D" and names[-1] == "Drop D# / Eb"
+    assert len(names) == 26
+    assert names[0] == "E" and names[11] == "F" and names[12] == "Mély E"
+    assert names[13] == "Drop D" and names[-2] == "Drop D# / Eb" and names[-1] == "Mély Drop D"
 
 
 @pytest.mark.parametrize("tuning, expected", [
@@ -29,6 +29,8 @@ def test_tuning_names_standard_first_then_drop():
     ("Drop C# / Db", [37, 44, 49, 54, 58, 63]),
     ("Drop C", [36, 43, 48, 53, 57, 62]),
     ("Drop D# / Eb", [27, 34, 39, 44, 48, 53]),
+    ("Mély E", [28, 33, 38, 43, 47, 52]),       # E1 A1 D2 G2 B2 E3: a standard E egy oktávval lejjebb
+    ("Mély Drop D", [26, 33, 38, 43, 47, 52]),  # D1 A1 D2 G2 B2 E3
 ])
 def test_open_string_midis(tuning, expected):
     assert GuitarNoteFreqs.open_string_midis(tuning) == expected
@@ -58,6 +60,8 @@ def test_drop_tuning_candidates(tuning):
 def test_lowest_drop_tuning_frequencies():
     candidates = GuitarNoteFreqs().select_tuning("Drop D# / Eb")
     assert candidates[0] == 38.89 and candidates[1] == 41.20 and candidates[2] == 43.65
+    candidates = GuitarNoteFreqs().select_tuning("Mély Drop D")
+    assert candidates[0] == 36.71 and candidates[2] == 41.20
 
 
 @pytest.mark.parametrize("tuning, capo, expected", [
