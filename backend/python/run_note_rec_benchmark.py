@@ -162,7 +162,7 @@ class NoteRecBenchmark:
     def run(self):
         for idx, case in enumerate(self.cases):
             self.run_case(case)
-            status = case.get("error", f"{len(case['detected'])} hang")
+            status = case["error"] if "error" in case else f"{len(case['detected'])} hang"
             print(f"[{idx + 1}/{len(self.cases)}] {case['name']}: {status} ({case['runtime']:.1f} s)")
 
     def has_errors(self):

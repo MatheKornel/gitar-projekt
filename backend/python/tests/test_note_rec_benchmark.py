@@ -63,3 +63,18 @@ def test_csv_rows_for_recording_timing():
 def test_csv_rows_without_recording_timing():
     case = {"kind": "annotalatlan", "detected": [(1.2422, 1.451, 64)]}
     assert csv_rows(case) == [["MIDI", "Hang", "Onset", "Offset"], [64, "E4", "1,242", "1,451"]]
+
+
+def test_failed_recognition_is_reported_not_raised(tmp_path):
+    broken = tmp_path / "hibas.wav"
+    broken.write_bytes(b"nem wav")
+    benchmark = NoteRecBenchmark(ProjectPaths())
+    benchmark.cases = [
+        {"name": "hibas", "dataset": "repo", "audio": broken, "kind": "annotalatlan", "tuning": "E"},
+        {"name": "hibas_felvetel", "dataset": "repo", "audio": broken, "kind": "felvetel", "tuning": "E",
+         "reference": [(1.0, 1.5, 64)]},
+    ]
+    benchmark.run()
+    assert benchmark.has_errors()
+    assert "HIBA" in benchmark.summary_text("repo")
+    assert "[!] HIBA" in benchmark.results_text("repo")
