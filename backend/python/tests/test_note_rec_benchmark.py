@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config_paths import ProjectPaths
 from note_rec_evaluation import evaluate
-from run_note_rec_benchmark import NoteRecBenchmark, format_table, note_name, tempo_label, tuning_from_file_name
+from run_note_rec_benchmark import NoteRecBenchmark, csv_rows, format_table, note_name, tempo_label, tuning_from_file_name
 
 
 def test_tuning_from_file_name():
@@ -46,3 +46,20 @@ def test_detail_lines_in_time_order():
         "  - FN a(z) 2. hangnal (B3 @1.500 s)",
         "  - FP a(z) 2. felismert hangnal (C4 @1.600 s)",
     ]
+
+
+def test_csv_rows_for_recording_timing():
+    reference = [(1.0, 1.5, 64), (1.5, 2.0, 59)]
+    detected = [(1.009, 1.48, 64), (1.3, 1.4, 62)]
+    case = {"kind": "felvetel", "reference": reference, "detected": detected,
+            "evaluation": evaluate(reference, detected)}
+    assert csv_rows(case)[1:] == [
+        ["E4", "1,000", "1,500", "E4", "1,009", "1,480", "0,009", "-0,020", "ok"],
+        ["-", "-", "-", "D4", "1,300", "1,400", "-", "-", "FP"],
+        ["B3", "1,500", "2,000", "-", "-", "-", "-", "-", "FN"],
+    ]
+
+
+def test_csv_rows_without_recording_timing():
+    case = {"kind": "annotalatlan", "detected": [(1.2422, 1.451, 64)]}
+    assert csv_rows(case) == [["MIDI", "Hang", "Onset", "Offset"], [64, "E4", "1,242", "1,451"]]

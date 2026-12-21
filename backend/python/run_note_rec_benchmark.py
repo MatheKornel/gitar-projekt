@@ -12,12 +12,13 @@ import time
 
 from config_paths import ProjectPaths
 from guitar_note_freqs import GuitarNoteFreqs
-from note_rec_evaluation import (ACCEPTABLE_DEVIATION, MATCH_TOLERANCE, evaluate, load_benchmark_file,
+from note_rec_evaluation import (ACCEPTABLE_DEVIATION, MATCH_TOLERANCE, aligned_rows, evaluate, load_benchmark_file,
                                  precision_recall_f1, sequence_score, summarize, time_difference, tuning_name)
 from recognition_pipeline import load_audio, recognize
 
 RESULTS_FILE = "hangfelismeres_benchmark_results.txt"
 SUMMARY_FILE = "hangfelismeres_osszesitett.txt"
+CSV_DIR = "hangfelismeres_csv"  # felvételenként egy CSV, Excelben megnyitható (nincs verziókezelés alatt)
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 TEMPO_TOLERANCE = 0.04  # ennyi relatív eltérésen belül a becsült tempó egyezik a valóssal (vagy annak dupláján, felén)
 
@@ -40,6 +41,37 @@ def tempo_label(real, estimated):
         if abs(estimated / real - ratio) <= TEMPO_TOLERANCE * ratio:
             return label
     return "elter"
+
+
+def csv_number(value):
+    return f"{value:.3f}".replace(".", ",")
+
+
+def csv_note_cells(note):
+    return [note_name(note[2]), csv_number(note[0]), csv_number(note[1])]
+
+
+# felvétel időzítésnél a referencia és a felismert hangok egymás mellett (mint a szakdolgozat összevető táblázatai),
+# egyébként a felismert hangok listája
+def csv_rows(case):
+    if case["kind"] != "felvetel":
+        rows = [["MIDI", "Hang", "Onset", "Offset"]]
+        for note in case["detected"]:
+            rows.append([note[2]] + csv_note_cells(note))
+        return rows
+
+    rows = [["Eredeti hang", "Eredeti onset", "Eredeti offset", "Saját hang", "Saját onset", "Saját offset",
+             "Onset eltérés", "Offset eltérés", "Jelölés"]]
+    for ref, det in aligned_rows(case["reference"], case["detected"], case["evaluation"]["pairs"]):
+        if ref is None:
+            rows.append(["-"] * 3 + csv_note_cells(det) + ["-", "-", "FP"])
+        elif det is None:
+            rows.append(csv_note_cells(ref) + ["-"] * 3 + ["-", "-", "FN"])
+        else:
+            onset_dev = det[0] - ref[0]
+            label = "ok" if time_difference(onset_dev, 0) <= ACCEPTABLE_DEVIATION else "nagy"
+            rows.append(csv_note_cells(ref) + csv_note_cells(det) + [csv_number(onset_dev), csv_number(det[1] - ref[1]), label])
+    return rows
 
 
 def percent(value):
@@ -250,16 +282,31 @@ class NoteRecBenchmark:
         lines += self.unannotated_table()
         return "\n".join(lines) + "\n"
 
+    def save_csv(self, case):
+        csv_dir = self.paths.benchmark_results_dir / CSV_DIR
+        csv_dir.mkdir(parents=True, exist_ok=True)
+        path = csv_dir / f"{case['name']}.csv"
+        lines = [";".join(str(cell) for cell in row) for row in csv_rows(case)]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
+        return path
+
     def save(self):
         self.paths.benchmark_results_dir.mkdir(parents=True, exist_ok=True)
         (self.paths.benchmark_results_dir / RESULTS_FILE).write_text(self.results_text(), encoding="utf-8")
         (self.paths.benchmark_results_dir / SUMMARY_FILE).write_text(self.summary_text(), encoding="utf-8")
 
+        # a korábbi futások CSV-i törlődnek, így nem maradnak meg az időközben átnevezett felvételek fájljai
+        for old_csv in (self.paths.benchmark_results_dir / CSV_DIR).glob("*.csv"):
+            old_csv.unlink()
+        for case in self.cases:
+            if "error" not in case:
+                self.save_csv(case)
+
 
 def main():
     parser = argparse.ArgumentParser(description="Hangfelismerés benchmark az audio_files mappa felvételein.")
     parser.add_argument("-c", "--case", help="csak ez a felvétel fusson (fájlnév kiterjesztés nélkül), "
-                                             "ilyenkor az eredményfájlok nem íródnak felül")
+                                             "ilyenkor csak a CSV-je készül el, a többi eredményfájl nem íródik felül")
     args = parser.parse_args()
 
     benchmark = NoteRecBenchmark(ProjectPaths())
@@ -273,7 +320,10 @@ def main():
     print(f"\nTeljes futasido: {time.perf_counter() - start:.1f} s\n")
 
     if args.case:
-        print("\n".join(benchmark.case_report(benchmark.cases[0])))
+        case = benchmark.cases[0]
+        print("\n".join(benchmark.case_report(case)))
+        if "error" not in case:
+            print(f"\nCSV mentve: {benchmark.save_csv(case)}")
     else:
         benchmark.save()
         print(benchmark.summary_text())

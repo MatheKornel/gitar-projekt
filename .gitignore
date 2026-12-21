@@ -107,6 +107,7 @@ dist/
 
 # -----
 test_txt_to_excel/
+benchmark_results/hangfelismeres_csv/
 notes.txt
 lilypond_path.txt
 idmt_path.txt
