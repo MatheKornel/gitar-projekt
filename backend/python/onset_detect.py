@@ -4,16 +4,22 @@ import scipy.ndimage
 import librosa as lb
 
 class OnsetDetect:
-    def __init__(self, filtered, fs = 44100):
+    NFFT = 2048             # STFT ablakméret
+    NFFT_LOW = 4096         # STFT ablakméret mély hangolásoknál
+    LOW_NOTE_LIMIT = 53.0   # ha a hangolás legmélyebb hangja ez alatt van (Hz), mély hangolásnak számít (G#1 és lejjebb)
+
+    # lowest_freq: a hangolás legmélyebb hangja (Hz), alapértelmezetten a standard E hangolásé
+    def __init__(self, filtered, fs = 44100, lowest_freq = 82.41):
         self.filtered = filtered # szűrt audio jel
         self.fs = fs # mintavételi frekvencia
         self.envelope = None # onset envelope
         self.hop_length = 512 # ablaklépés
+        self.low_tuning = lowest_freq < self.LOW_NOTE_LIMIT # mély hangolás
+        self.n_fft = self.NFFT_LOW if self.low_tuning else self.NFFT
 
     def make_envelope(self):
         # spektrogram készítés STFT-vel (spectral flux miatt ez kell ST helyett)
-        n_fft = 2048
-        D = lb.stft(self.filtered, n_fft=n_fft, hop_length=self.hop_length)
+        D = lb.stft(self.filtered, n_fft=self.n_fft, hop_length=self.hop_length)
         magnitude = np.abs(D)
 
         diff = np.diff(magnitude, axis=1) # spectral flux számítása

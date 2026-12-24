@@ -17,3 +17,8 @@ class NoteEvent:
         except Exception:
             self.midi_note = 0
             self.note_name = "Ismeretlen"
+
+    # a hang végének módosítása, a hossz is ehhez igazodik
+    def set_offset(self, offset):
+        self.offset = offset
+        self.duration = offset - self.onset
