@@ -6,7 +6,7 @@ import librosa as lb
 class OnsetDetect:
     NFFT = 2048             # STFT ablakméret
     NFFT_LOW = 4096         # STFT ablakméret mély hangolásoknál
-    LOW_NOTE_LIMIT = 53.0   # ha a hangolás legmélyebb hangja ez alatt van (Hz), a hosszabb ablak kell (G#1 és lejjebb)
+    LOW_NOTE_LIMIT = 53.0   # ha a hangolás legmélyebb hangja ez alatt van (Hz), mély hangolásnak számít (G#1 és lejjebb)
 
     # lowest_freq: a hangolás legmélyebb hangja (Hz), alapértelmezetten a standard E hangolásé
     def __init__(self, filtered, fs = 44100, lowest_freq = 82.41):
@@ -14,7 +14,8 @@ class OnsetDetect:
         self.fs = fs # mintavételi frekvencia
         self.envelope = None # onset envelope
         self.hop_length = 512 # ablaklépés
-        self.n_fft = self.NFFT_LOW if lowest_freq < self.LOW_NOTE_LIMIT else self.NFFT
+        self.low_tuning = lowest_freq < self.LOW_NOTE_LIMIT # mély hangolás
+        self.n_fft = self.NFFT_LOW if self.low_tuning else self.NFFT
 
     def make_envelope(self):
         # spektrogram készítés STFT-vel (spectral flux miatt ez kell ST helyett)

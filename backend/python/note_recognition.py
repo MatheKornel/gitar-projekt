@@ -16,6 +16,9 @@ class ShortTimeFT:
     HARMONIC_WEIGHT = 0.8         # a felharmonikusok súlya az alaphanghoz képest
     MIN_SALIENCE = 0.01           # küszöb a zaj ellen
     DUPLICATE_GAP = 0.05          # az előző hanghoz ennyi mp-nél közelebbi onset rezonancia, nem új hang
+    ENERGY_WINDOW = 0.05          # az onset előtti és utáni energiát ekkora ablakban mérjük (mp)
+    ENERGY_WINDOW_GAP = 0.025     # az ablakok ennyire vannak az onsettől (mp)
+    RINGING_ENERGY_RATIO = 0.9    # ha az energia az onset után az előtte mért ennyiszerese alá esik, nem volt új pengetés
     SHORT_NOTE_LENGTH = 0.1       # ha a hang nem mérhető, ilyen fix hosszt kap (mp)
     OFFSET_THRESHOLD_RATIO = 0.1  # a hang véget ér, ha a salience a csúcs ennyiszerese alá esik
     OFFSET_MARGIN = 0.01          # a következő onset előtt ennyivel ér véget a hang (mp)
@@ -168,6 +171,18 @@ class ShortTimeFT:
 
         return offset_time
 
+    # a jel energiája (RMS) a start időponttól ENERGY_WINDOW hosszan
+    def _energy(self, start):
+        start_sample = max(0, int(start * self.fs))
+        end_sample = start_sample + int(self.ENERGY_WINDOW * self.fs)
+        return np.sqrt(np.mean(self.filtered[start_sample:end_sample] ** 2))
+
+    # igaz, ha az onsetnél csökken az energia, azaz az előző hang cseng tovább, nem új pengetés
+    def _is_ringing(self, onset):
+        energy_before = self._energy(onset - self.ENERGY_WINDOW_GAP - self.ENERGY_WINDOW)
+        energy_after = self._energy(onset + self.ENERGY_WINDOW_GAP)
+        return energy_after < energy_before * self.RINGING_ENERGY_RATIO
+
     def note_rec(self, max_harmonics, tuning="E", capo=0):
         # gitár hangok frekvenciái (a hangolásban és capóval megszólaltatható hangok)
         guitar_note_freqs = GuitarNoteFreqs()
@@ -209,6 +224,12 @@ class ShortTimeFT:
 
             # OFFSET DETEKTÁLÁS
             offset = self._find_offset(f0, onset, next_onset, magnitude, freqs, times, start_frame, end_frame, max_harmonics)
+
+            # lebegés szűrés mély hangolásnál: ha az előző hang cseng tovább, azt hosszabbítjuk meg, nem új hang
+            if onset_detect.low_tuning and notes_with_offsets and notes_with_offsets[-1].freq == f0 and self._is_ringing(onset):
+                notes_with_offsets[-1].set_offset(offset)
+                continue
+
             notes_with_offsets.append(NoteEvent(onset, offset, f0)) # minden egyes hangról egy NoteEvent objektumot tárolunk el
 
         for note in notes_with_offsets:
