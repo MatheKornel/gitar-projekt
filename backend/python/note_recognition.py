@@ -175,7 +175,7 @@ class ShortTimeFT:
         guitar_notes_arr = np.asarray(guitar_notes, dtype=float)
 
         # ONSET DETEKTÁLÁS
-        onset_detect = OnsetDetect(self.filtered, fs=self.fs)
+        onset_detect = OnsetDetect(self.filtered, fs=self.fs, lowest_freq=guitar_notes[0])
         onsets = onset_detect.get_onsets(min_gap=0.05)
         self.onsets = onsets
 
