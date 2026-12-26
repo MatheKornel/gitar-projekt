@@ -7,7 +7,7 @@
   <movement-title>jotun_clean</movement-title>
   <identification>
     <encoding>
-      <encoding-date>2026-12-20</encoding-date>
+      <encoding-date>2026-12-26</encoding-date>
       <software>music21 v.9.9.1</software>
     </encoding>
   </identification>
@@ -18,14 +18,14 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="P0d7d07be39a0d10eda73a9bbb75bba7f">
+    <score-part id="P971dadd02eb0f248939ac8195f101db9">
       <part-name>Electric Guitar</part-name>
       <part-abbreviation>Elec Gtr</part-abbreviation>
-      <score-instrument id="I673384e0bc3411da397c201881ea32fb">
+      <score-instrument id="I357e370d227272f6b1e03ec79a7dc7d3">
         <instrument-name>Electric Guitar</instrument-name>
         <instrument-abbreviation>Elec Gtr</instrument-abbreviation>
       </score-instrument>
-      <midi-instrument id="I673384e0bc3411da397c201881ea32fb">
+      <midi-instrument id="I357e370d227272f6b1e03ec79a7dc7d3">
         <midi-channel>1</midi-channel>
         <midi-program>27</midi-program>
         <volume>100</volume>
@@ -33,7 +33,7 @@
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P0d7d07be39a0d10eda73a9bbb75bba7f">
+  <part id="P971dadd02eb0f248939ac8195f101db9">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>
@@ -264,11 +264,12 @@
           <alter>-1</alter>
           <octave>4</octave>
         </pitch>
-        <duration>5040</duration>
+        <duration>2520</duration>
         <tie type="stop" />
-        <type>eighth</type>
+        <type>16th</type>
         <stem>down</stem>
         <beam number="1">begin</beam>
+        <beam number="2">forward hook</beam>
         <notations>
           <tied type="stop" />
           <technical>
@@ -285,7 +286,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <stem>down</stem>
-        <beam number="1">end</beam>
+        <beam number="1">continue</beam>
         <notations>
           <technical>
             <string>4</string>
@@ -302,6 +303,8 @@
         <duration>5040</duration>
         <type>eighth</type>
         <accidental>flat</accidental>
+        <stem>down</stem>
+        <beam number="1">end</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -366,7 +369,7 @@
         <type>16th</type>
         <stem>down</stem>
         <beam number="1">continue</beam>
-        <beam number="2">continue</beam>
+        <beam number="2">end</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -380,13 +383,12 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
-        <duration>2520</duration>
+        <duration>5040</duration>
         <tie type="start" />
-        <type>16th</type>
+        <type>eighth</type>
         <accidental>sharp</accidental>
         <stem>down</stem>
         <beam number="1">end</beam>
-        <beam number="2">end</beam>
         <notations>
           <tied type="start" />
           <technical>
@@ -404,11 +406,12 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
-        <duration>5040</duration>
+        <duration>2520</duration>
         <tie type="stop" />
-        <type>eighth</type>
+        <type>16th</type>
         <stem>down</stem>
         <beam number="1">begin</beam>
+        <beam number="2">forward hook</beam>
         <notations>
           <tied type="stop" />
           <technical>
@@ -427,7 +430,7 @@
         <type>eighth</type>
         <accidental>natural</accidental>
         <stem>down</stem>
-        <beam number="1">end</beam>
+        <beam number="1">continue</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -443,7 +446,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <stem>down</stem>
-        <beam number="1">begin</beam>
+        <beam number="1">end</beam>
         <notations>
           <technical>
             <string>4</string>
@@ -459,8 +462,6 @@
         <duration>7560</duration>
         <type>eighth</type>
         <dot />
-        <stem>down</stem>
-        <beam number="1">end</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -487,12 +488,9 @@
           <step>A</step>
           <octave>4</octave>
         </pitch>
-        <duration>7560</duration>
-        <tie type="start" />
-        <type>eighth</type>
-        <dot />
+        <duration>10080</duration>
+        <type>quarter</type>
         <notations>
-          <tied type="start" />
           <technical>
             <string>2</string>
             <fret>10</fret>
@@ -504,25 +502,6 @@
     <measure implicit="no" number="5">
       <note>
         <pitch>
-          <step>A</step>
-          <octave>4</octave>
-        </pitch>
-        <duration>2520</duration>
-        <tie type="stop" />
-        <type>16th</type>
-        <stem>down</stem>
-        <beam number="1">begin</beam>
-        <beam number="2">forward hook</beam>
-        <notations>
-          <tied type="stop" />
-          <technical>
-            <string>2</string>
-            <fret>10</fret>
-          </technical>
-        </notations>
-      </note>
-      <note>
-        <pitch>
           <step>B</step>
           <octave>4</octave>
         </pitch>
@@ -530,7 +509,7 @@
         <type>eighth</type>
         <dot />
         <stem>down</stem>
-        <beam number="1">end</beam>
+        <beam number="1">begin</beam>
         <notations>
           <technical>
             <string>2</string>
@@ -546,7 +525,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <stem>down</stem>
-        <beam number="1">begin</beam>
+        <beam number="1">end</beam>
         <notations>
           <technical>
             <string>2</string>
@@ -562,7 +541,7 @@
         <duration>5040</duration>
         <type>eighth</type>
         <stem>down</stem>
-        <beam number="1">end</beam>
+        <beam number="1">begin</beam>
         <notations>
           <technical>
             <string>2</string>
@@ -577,6 +556,8 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <stem>down</stem>
+        <beam number="1">end</beam>
         <notations>
           <technical>
             <string>2</string>
@@ -608,6 +589,8 @@
         </pitch>
         <duration>5040</duration>
         <type>eighth</type>
+        <stem>down</stem>
+        <beam number="1">begin</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -615,9 +598,6 @@
           </technical>
         </notations>
       </note>
-    </measure>
-    <!--========================= Measure 6 ==========================-->
-    <measure implicit="no" number="6">
       <note>
         <pitch>
           <step>G</step>
@@ -626,8 +606,8 @@
         <duration>2520</duration>
         <type>16th</type>
         <stem>down</stem>
-        <beam number="1">begin</beam>
-        <beam number="2">forward hook</beam>
+        <beam number="1">end</beam>
+        <beam number="2">backward hook</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -635,6 +615,9 @@
           </technical>
         </notations>
       </note>
+    </measure>
+    <!--========================= Measure 6 ==========================-->
+    <measure implicit="no" number="6">
       <note>
         <pitch>
           <step>F</step>
@@ -645,7 +628,7 @@
         <type>eighth</type>
         <accidental>sharp</accidental>
         <stem>down</stem>
-        <beam number="1">continue</beam>
+        <beam number="1">begin</beam>
         <notations>
           <technical>
             <string>3</string>
@@ -691,10 +674,11 @@
           <step>E</step>
           <octave>4</octave>
         </pitch>
-        <duration>5040</duration>
+        <duration>7560</duration>
         <tie type="stop" />
         <tie type="start" />
         <type>eighth</type>
+        <dot />
         <notations>
           <tied type="stop" />
           <tied type="start" />
@@ -712,9 +696,10 @@
           <step>E</step>
           <octave>4</octave>
         </pitch>
-        <duration>10080</duration>
+        <duration>7560</duration>
         <tie type="stop" />
-        <type>quarter</type>
+        <type>eighth</type>
+        <dot />
         <notations>
           <tied type="stop" />
           <technical>
@@ -725,9 +710,18 @@
       </note>
       <note print-object="no" print-spacing="yes">
         <rest />
-        <duration>30240</duration>
+        <duration>20160</duration>
         <type>half</type>
-        <dot />
+      </note>
+      <note print-object="no" print-spacing="yes">
+        <rest />
+        <duration>10080</duration>
+        <type>quarter</type>
+      </note>
+      <note print-object="no" print-spacing="yes">
+        <rest />
+        <duration>2520</duration>
+        <type>16th</type>
       </note>
       <barline location="right">
         <bar-style>light-heavy</bar-style>

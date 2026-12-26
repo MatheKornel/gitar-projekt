@@ -55,18 +55,13 @@ class MusicXmlTabExporter:
         part.append(clef.TabClef())
 
         quantizer = Quantizing(notes)
-        current_beat = 0.0
-        for i, note_event in enumerate(notes):
-            quant_onset, quant_offset = quantizer.quantize(note_event, i, self.sec_per_beat)
-
-            rest_duration = quant_onset - current_beat
+        for note_event, rest_duration, note_duration in quantizer.arrange_notes(self.sec_per_beat):
             if rest_duration > 0:
                 rest = note.Rest(quarterLength=rest_duration)
                 part.append(rest)
 
             n = note.Note()
             n.pitch.midi = note_event.midi_note  # a valódi hangmagasság, a húr és a bund ehhez tartozik
-            note_duration = quant_offset - quant_onset
             n.duration = duration.Duration(quarterLength=note_duration)
 
             # húr és bund, ha az ujjrend optimalizálás már lefutott
@@ -74,7 +69,6 @@ class MusicXmlTabExporter:
                 n.articulations.append(articulations.StringIndication(note_event.opt_string_num))
                 n.articulations.append(articulations.FretIndication(note_event.opt_fret_num))
             part.append(n)
-            current_beat = quant_offset
 
         final_part = part.makeNotation()  # ütemekre bontás és kötések
         final_part.splitAtDurations(recurse=True)  # az összetett hosszú hangok (pl. 1,25 negyed) kötött részekre bontása

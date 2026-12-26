@@ -95,6 +95,16 @@ def test_tied_parts_keep_string_and_fret(tmp_path):
     assert [(s, f) for _, _, s, f in tab_notes] == [(4, 12), (4, 12), (3, 14), (3, 14)]
 
 
+def test_notes_on_same_grid_point_do_not_shift_later_notes(tmp_path):
+    # az első két hang ugyanarra a grid pontra esik, a harmadik ettől még a 2. ütem elején marad
+    notes = [_note(64, 0.0, 0.06), _note(65, 0.08, 0.9), _note(67, 4.0, 5.0)]
+    _, root = _export(tmp_path, notes)
+    second_measure = root.findall("part/measure")[1]
+    first_note = second_measure.find("note")
+    assert first_note.find("rest") is None
+    assert first_note.findtext("pitch/step") == "G"
+
+
 def test_without_optimization_no_string_and_fret(tmp_path):
     _, root = _export(tmp_path, [_note(64, 0.0, 1.0), _note(67, 1.0, 2.0)])
     assert root.find(".//technical") is None

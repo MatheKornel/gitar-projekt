@@ -77,3 +77,25 @@ def test_quantizing_keeps_minimum_duration():
     quantizer = Quantizing([note], grid_resolution=0.25)
     onset, offset = quantizer.quantize(note, 0, 1.0)
     assert offset >= onset + 0.25
+
+
+# az elrendezett hangok kezdete és hossza (negyedhangokban), 60 BPM mellett: 1 másodperc = 1 negyed
+def _arranged_times(notes):
+    times = []
+    current_beat = 0.0
+    for _, rest_duration, note_duration in Quantizing(notes).arrange_notes(1.0):
+        onset = current_beat + rest_duration
+        times.append((onset, note_duration))
+        current_beat = onset + note_duration
+    return times
+
+
+def test_arrange_notes_keeps_rests_and_durations():
+    notes = [NoteEvent(0.5, 1.0, 440.0), NoteEvent(1.0, 2.0, 440.0), NoteEvent(4.0, 5.0, 440.0)]
+    assert _arranged_times(notes) == [(0.5, 0.5), (1.0, 1.0), (4.0, 1.0)]
+
+
+def test_arrange_notes_on_same_grid_point_does_not_shift_later_notes():
+    # a 2. hang az 1. hanggal azonos grid pontra esik; korábban emiatt az összes későbbi hang 0,25 negyedet csúszott
+    notes = [NoteEvent(0.0, 0.06, 440.0), NoteEvent(0.08, 0.9, 440.0), NoteEvent(1.0, 2.0, 440.0), NoteEvent(4.0, 5.0, 440.0)]
+    assert _arranged_times(notes) == [(0.0, 0.25), (0.25, 0.75), (1.0, 1.0), (4.0, 1.0)]

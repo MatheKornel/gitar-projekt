@@ -138,21 +138,15 @@ class SheetMusicTabExporter:
         part.clef = clef.TrebleClef()
 
         quantizer = Quantizing(notes)
-        current_beat = 0.0
-        for i, note_event in enumerate(notes):
-            quant_onset, quant_offset = quantizer.quantize(note_event, i, self.sec_per_beat)
-
-            rest_duration = quant_onset - current_beat
+        for note_event, rest_duration, note_duration in quantizer.arrange_notes(self.sec_per_beat):
             if rest_duration > 0:
                 rest = note.Rest(quarterLength=rest_duration)
                 part.append(rest)
 
             n = note.Note()
             n.pitch.midi = note_event.midi_note + 12
-            note_duration = quant_offset - quant_onset
             n.duration = duration.Duration(quarterLength=note_duration)
             part.append(n)
-            current_beat = quant_offset
 
         final_part = part.makeMeasures()
 
