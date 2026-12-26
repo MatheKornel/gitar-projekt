@@ -5,7 +5,6 @@ import tkinter as tk
 from tkinter import filedialog as fd
 from tkinter import ttk
 
-from audio_files import Audio
 from config_paths import ProjectPaths
 from config_parameters import ProjectConfig
 from cpp_optimizer import CppOptimizer
@@ -26,17 +25,13 @@ class GuitarProjectApp:
 
         self.original_audio = None
         self.fs = None
-        self.current_audio = None
-        self.current_notes = None
+        self.recognition = None # a betöltött fájl hangfelismerésének eredménye, None, ha még nem futott
         self.original_filepath = ""
         self.last_opened_dir = None
         self.paths = ProjectPaths()
         self.config = ProjectConfig()
         self.algo = ""
         self.select = tk.IntVar(value=3)
-        self.is_note_rec_done = False
-        self.note_rec_tuning = "E"
-        self.note_rec_capo = 0
 
         self._build_ui()
         self.refresh_ui()
@@ -109,11 +104,15 @@ class GuitarProjectApp:
             loaded_file_text = "Betöltött fájl: nincs"
         self.loaded_file_label.config(text=loaded_file_text)
 
-        if self.is_note_rec_done:
+        if self._has_notes():
             is_note_rec_done_text = "Hangfelismerés: kész"
         else:
             is_note_rec_done_text = "Hangfelismerés: nincs"
         self.note_rec_status_label.config(text=is_note_rec_done_text)
+
+    # igaz, ha a hangfelismerés már lefutott a betöltött fájlon, és talált hangokat
+    def _has_notes(self):
+        return self.recognition is not None and bool(self.recognition.notes)
 
     # a BPM mező értéke egész számként, vagy None, ha nem érvényes (ilyenkor üzenetet is ír)
     def _read_bpm(self):
@@ -134,9 +133,10 @@ class GuitarProjectApp:
 
     # ha a hangolás vagy a capo a hangfelismerés óta megváltozott, szól, hogy a hangfelismerés beállításai maradnak érvényben
     def _warn_if_settings_changed(self):
-        if self.tunings_combobox.get() != self.note_rec_tuning or self._read_capo() != self.note_rec_capo:
-            capo_text = f"{self.note_rec_capo}. bundon lévő capóval" if self.note_rec_capo else "capo nélkül"
-            print(f"Figyelem: a hangfelismerés {self.note_rec_tuning} hangolással, {capo_text} futott, ez marad érvényben. "
+        tuning, capo = self.recognition.tuning, self.recognition.capo
+        if self.tunings_combobox.get() != tuning or self._read_capo() != capo:
+            capo_text = f"{capo}. bundon lévő capóval" if capo else "capo nélkül"
+            print(f"Figyelem: a hangfelismerés {tuning} hangolással, {capo_text} futott, ez marad érvényben. "
                   "Az új hangoláshoz vagy capóhoz futtasd újra a hangfelismerést.")
 
     def file_load(self):
@@ -162,43 +162,35 @@ class GuitarProjectApp:
             self.fs = fs
 
             self.original_audio = original
-            self.current_notes = None
-            self.is_note_rec_done = False
+            self.recognition = None # az előző fájl eredménye már nem érvényes
             self.refresh_ui()
             self.tunings_combobox.current(0) # alapértelmezett hangolás: E
             self.capo_combobox.current(0) # alapértelmezetten nincs capo
 
     def show_spectrogram(self):
-        if self.current_audio is not None:
-            spec = Spectrogram(self.current_audio.original, self.current_audio.filtered, self.current_audio.fs)
+        if self.recognition is not None:
+            spec = Spectrogram(self.original_audio, self.recognition.filtered, self.fs)
             spec.spectrograms()
 
     def show_note_rec(self):
         if self.original_audio is None or self.fs is None:
             return
 
-        self.note_rec_tuning = self.tunings_combobox.get()
-        self.note_rec_capo = self._read_capo()
-        filtered, notes, bpm = recognize(self.original_audio, self.fs, self.note_rec_tuning, self.note_rec_capo)
-        self.current_audio = Audio(original=self.original_audio, filtered=filtered, fs=self.fs)
+        self.recognition = recognize(self.original_audio, self.fs, self.tunings_combobox.get(), self._read_capo())
 
         test_file_name = os.path.splitext(os.path.basename(self.original_filepath))[0] + "_test.txt"
-        converter = DataToTxtConverter(notes, paths=self.paths)
+        converter = DataToTxtConverter(self.recognition.notes, paths=self.paths)
         converter.save_to_test_txt(output_txt_path=test_file_name)
 
         self.bpm_entry.delete(0, tk.END)
-        self.bpm_entry.insert(0, str(bpm))
+        self.bpm_entry.insert(0, str(self.recognition.bpm))
 
-        print(f"BPM becslés: {bpm} BPM")
-        self.current_notes = notes
-        if notes:
+        print(f"BPM becslés: {self.recognition.bpm} BPM")
+        if self._has_notes():
             print("Elemzés kész.")
-            self.is_note_rec_done = True
-            self.refresh_ui()
         else:
             print("Nincsenek felismert hangok.")
-            self.is_note_rec_done = False
-            self.refresh_ui()
+        self.refresh_ui()
 
     def _select_algo(self):
         # a kiválasztott rádiógomb alapján beállítja az optimalizáló eljárás nevét
@@ -212,7 +204,7 @@ class GuitarProjectApp:
             self.algo = "main_plus_viterbi"
 
     def finger_optimization(self):
-        if not self.current_notes:
+        if not self._has_notes():
             print("Nincsenek felismert hangok az optimalizáláshoz.")
             return
 
@@ -227,9 +219,10 @@ class GuitarProjectApp:
         print(f"\n[{self.algo}] Ujjrend optimalizálás indítása...")
         # capóval a húrok a capónál megszólaló hangra emelkednek, így a bundok a capóhoz képest értendők,
         # és a capo fölött csak 24 - capo bund használható
-        open_strings = GuitarNoteFreqs.open_string_midis(self.note_rec_tuning, self.note_rec_capo)
-        max_fret = GuitarNoteFreqs.MAX_FRET - self.note_rec_capo
-        result = optimizer.optimize(open_strings, CppOptimizer.notes_from_events(self.current_notes), max_fret=max_fret)
+        notes = self.recognition.notes
+        open_strings = GuitarNoteFreqs.open_string_midis(self.recognition.tuning, self.recognition.capo)
+        max_fret = GuitarNoteFreqs.MAX_FRET - self.recognition.capo
+        result = optimizer.optimize(open_strings, CppOptimizer.notes_from_events(notes), max_fret=max_fret)
         print("C++ kimenet:")
         print(result.stdout)
 
@@ -244,12 +237,12 @@ class GuitarProjectApp:
             print("C++ figyelmeztetés:")
             print(result.other_stderr())
 
-        if len(result.positions) != len(self.current_notes):
-            print(f"Figyelem: A C++ {len(result.positions)} sort adott vissza, de {len(self.current_notes)} hang van! A meglévők lesznek párosítva.")
-        for i in range(min(len(result.positions), len(self.current_notes))):
+        if len(result.positions) != len(notes):
+            print(f"Figyelem: A C++ {len(result.positions)} sort adott vissza, de {len(notes)} hang van! A meglévők lesznek párosítva.")
+        for i in range(min(len(result.positions), len(notes))):
             string_num, fret = result.positions[i]
-            self.current_notes[i].opt_string_num = string_num
-            self.current_notes[i].opt_fret_num = fret
+            notes[i].opt_string_num = string_num
+            notes[i].opt_fret_num = fret
 
     def finger_optimization_benchmark(self):
         # a kiválasztott eljárás benchmarkja, nem kell hozzá betöltött fájl vagy hangfelismerés
@@ -268,7 +261,7 @@ class GuitarProjectApp:
             print(bench_result.stderr)
 
     def save_midi(self):
-        if not self.current_notes:
+        if not self._has_notes():
             print("Nincsenek felismert hangok a MIDI exportáláshoz.")
             return
 
@@ -283,10 +276,10 @@ class GuitarProjectApp:
         exporter = MidiExporter(tempo=bpm, paths=self.paths)
         base_name = os.path.basename(self.original_filepath)
         file_name = os.path.splitext(base_name)[0] + ".mid"
-        exporter.create_midi(self.current_notes, file_name)
+        exporter.create_midi(self.recognition.notes, file_name)
 
     def save_musicxml(self):
-        if not self.current_notes:
+        if not self._has_notes():
             print("Nincsenek felismert hangok a MusicXML exportáláshoz.")
             return
 
@@ -298,7 +291,7 @@ class GuitarProjectApp:
         if bpm is None:
             return
 
-        if not any(n.opt_string_num is not None for n in self.current_notes):
+        if not any(n.opt_string_num is not None for n in self.recognition.notes):
             print("Az ujjrend optimalizálás még nem futott, a MusicXML fájlban nem lesz húr és bund, a lefogást a Guitar Pro választja.")
 
         base_name = os.path.basename(self.original_filepath)
@@ -306,10 +299,10 @@ class GuitarProjectApp:
 
         self._warn_if_settings_changed()
         exporter = MusicXmlTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
-        exporter.create_musicxml(self.current_notes, file_basename=file_name, tuning=self.note_rec_tuning, capo=self.note_rec_capo)
+        exporter.create_musicxml(self.recognition.notes, file_basename=file_name, tuning=self.recognition.tuning, capo=self.recognition.capo)
 
     def generate_sheet_music(self, open_pdf=True):
-        if not self.current_notes:
+        if not self._has_notes():
             print("Nincsenek felismert hangok a kottához.")
             return
 
@@ -326,7 +319,7 @@ class GuitarProjectApp:
 
         self._warn_if_settings_changed()
         exporter = SheetMusicTabExporter(audio_tempo=bpm, paths=self.paths, config=self.config)
-        pdf_path = exporter.create_score(self.current_notes, file_basename=file_name, tuning=self.note_rec_tuning, capo=self.note_rec_capo, open_pdf=open_pdf)
+        pdf_path = exporter.create_score(self.recognition.notes, file_basename=file_name, tuning=self.recognition.tuning, capo=self.recognition.capo, open_pdf=open_pdf)
 
         if pdf_path:
             print(f"PDF generálva: {pdf_path}")
@@ -348,12 +341,12 @@ class GuitarProjectApp:
             self.original_audio, self.fs = load_audio(self.original_filepath)
 
             self.show_note_rec()
-            if not self.current_notes:
+            if not self._has_notes():
                 errors.append("nincsenek felismert hangok")
             else:
                 self.select.set(3)
                 self.finger_optimization()
-                if not any(n.opt_string_num for n in self.current_notes):
+                if not any(n.opt_string_num for n in self.recognition.notes):
                     errors.append("az ujjrend optimalizálás nem adott eredményt")
 
                 self.save_midi()

@@ -53,15 +53,15 @@ def load_ground_truth(case_name):
 def run_case(case_name):
     tuning, expected = load_ground_truth(case_name)
     audio, fs = load_audio(audio_path(case_name))
-    _, notes, bpm = recognize(audio, fs, tuning)
+    recognition = recognize(audio, fs, tuning)
 
     result_notes = []
     detected = []
-    for n in notes:
+    for n in recognition.notes:
         result_notes.append([round(float(n.onset), 4), round(float(n.offset), 4), int(n.midi_note)])
         detected.append(int(n.midi_note))
 
-    result = {"tuning": tuning, "bpm": int(bpm), "notes": result_notes}
+    result = {"tuning": tuning, "bpm": int(recognition.bpm), "notes": result_notes}
     result.update(sequence_score(detected, expected))
     return result
 

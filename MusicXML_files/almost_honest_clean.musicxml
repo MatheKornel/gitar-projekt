@@ -7,7 +7,7 @@
   <movement-title>almost_honest_clean</movement-title>
   <identification>
     <encoding>
-      <encoding-date>2026-12-20</encoding-date>
+      <encoding-date>2026-12-26</encoding-date>
       <software>music21 v.9.9.1</software>
     </encoding>
   </identification>
@@ -18,14 +18,14 @@
     </scaling>
   </defaults>
   <part-list>
-    <score-part id="P4d8fa090026fe352e687346969ca8d9d">
+    <score-part id="P786e7e7835347bf6e10401234e71aa2c">
       <part-name>Electric Guitar</part-name>
       <part-abbreviation>Elec Gtr</part-abbreviation>
-      <score-instrument id="Id0762314673c9301d309e8266f49315c">
+      <score-instrument id="I944b0863bc9564c54a63158db65fad12">
         <instrument-name>Electric Guitar</instrument-name>
         <instrument-abbreviation>Elec Gtr</instrument-abbreviation>
       </score-instrument>
-      <midi-instrument id="Id0762314673c9301d309e8266f49315c">
+      <midi-instrument id="I944b0863bc9564c54a63158db65fad12">
         <midi-channel>1</midi-channel>
         <midi-program>27</midi-program>
         <volume>100</volume>
@@ -33,7 +33,7 @@
     </score-part>
   </part-list>
   <!--=========================== Part 1 ===========================-->
-  <part id="P4d8fa090026fe352e687346969ca8d9d">
+  <part id="P786e7e7835347bf6e10401234e71aa2c">
     <!--========================= Measure 1 ==========================-->
     <measure implicit="no" number="1">
       <attributes>

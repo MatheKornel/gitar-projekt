@@ -178,16 +178,16 @@ class NoteRecBenchmark:
         try:
             audio, fs = load_audio(case["audio"])
             with contextlib.redirect_stdout(io.StringIO()):
-                _, notes, bpm = recognize(audio, fs, case["tuning"], case["capo"])
+                recognition = recognize(audio, fs, case["tuning"], case["capo"])
         except Exception as e:
             case["error"] = f"{type(e).__name__}: {e}"
             return
         finally:
             case["runtime"] = time.perf_counter() - start
 
-        detected = [(round(float(n.onset), 4), round(float(n.offset), 4), int(n.midi_note)) for n in notes]
+        detected = [(round(float(n.onset), 4), round(float(n.offset), 4), int(n.midi_note)) for n in recognition.notes]
         case["detected"] = detected
-        case["bpm"] = int(bpm)
+        case["bpm"] = int(recognition.bpm)
         if case["kind"] != "annotalatlan":
             case["sequence"] = sequence_score([n[2] for n in detected], [n[2] for n in case["reference"]])
         if case["kind"] in TIMED_KINDS:

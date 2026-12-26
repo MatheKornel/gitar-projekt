@@ -98,7 +98,6 @@ gitar-projekt/
 ├── audio_files/                                      # Tesztelhető audio fájlok
 ├── backend/                                          # Program fő fájlai
 │    ├── python/
-│    │   ├── audio_files.py                           # Audio adatok kezelése
 │    │   ├── config_parameters.py                     # A kotta generálásának beállításai (LilyPond elérési út, ütemmutató)
 │    │   ├── config_paths.py                          # Projekt mappák és fájlok elérési útjai
 │    │   ├── cpp_optimizer.py                         # A C++ ujjrend optimalizálók hívása (bemenet írása, futtatás, kimenet feldolgozása)

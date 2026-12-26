@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+
+import numpy as np
 import soundfile as sf
 
 from filter import BandpassFilter
@@ -8,6 +11,16 @@ from onset_histogram import estimate_bpm
 MAX_HARMONICS = 5           # ennyi felharmonikust nézünk a hangmagasság becslésénél
 LOWCUT_FACTOR = 0.85        # a sáváteresztő alsó határa a hangolás legmélyebb hangjához képest
 HIGHCUT_FACTOR = 2.12       # a sáváteresztő felső határa a legmagasabb hanghoz képest
+
+
+# egy hangfelismerés eredménye a beállításaival együtt (a lefogások és az exportok ehhez a hangoláshoz és capóhoz tartoznak)
+@dataclass
+class RecognitionResult:
+    filtered: np.ndarray  # szűrt audio jel
+    notes: list           # felismert hangok (NoteEvent lista)
+    bpm: int              # becsült tempó
+    tuning: str           # a hangolás, amivel a hangfelismerés futott
+    capo: int             # hányadik bundon volt a capo (0 = nincs)
 
 
 # hangfájl betöltése, sztereó esetén a két csatorna átlaga
@@ -26,8 +39,6 @@ def filter_cutoffs(tuning, capo=0):
 
 # a teljes hangfelismerés: szűrés, hangfelismerés és tempóbecslés
 # ezt használja a GUI és a regressziós teszt is, így a kettő biztosan ugyanazt futtatja
-# capo: hányadik bundon van a capo (0 = nincs), a capo alatti hangok nem jöhetnek szóba
-# visszaad: szűrt jel, felismert hangok (NoteEvent lista), becsült BPM
 def recognize(audio, fs, tuning="E", capo=0):
     lowcut, highcut = filter_cutoffs(tuning, capo)
     bpf = BandpassFilter(audio)
@@ -40,4 +51,4 @@ def recognize(audio, fs, tuning="E", capo=0):
 
     # tempóbecslés az onsetek közti időkből (IOI hisztogram)
     bpm = estimate_bpm(stft.onsets)
-    return filtered, notes, bpm
+    return RecognitionResult(filtered, notes, bpm, tuning, capo)
